@@ -1,0 +1,1 @@
+Normalisation Experiment on Time Price Data for Trading.
