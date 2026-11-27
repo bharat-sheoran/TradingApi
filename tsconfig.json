@@ -10,7 +10,9 @@
     "module": "nodenext",
     "target": "es2024",
     "lib": ["ES2024"],
-    "types": [],
+    "types": [
+      "node"
+    ],
     "moduleResolution": "nodenext",
     // For nodejs:
     // "lib": ["esnext"],
