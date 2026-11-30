@@ -18,9 +18,8 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'920a87b50729a867e21706dd0fa5c3739e273a84ed89eb2f3525633b2d6ef85c'>;
-export type ExecutionHash =
-  ExecutionHashBase<'0ff7f5c55037616d53a67c7c581c1178658b41c7a674a85dd59fc3b8f9dd8a49'>;
+  StorageHashBase<'a41c0dda0df97dbd2a7e16877b3269482a3c0e801dd7cc03aec07d2f0d03bc4b'>;
+export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -304,32 +303,204 @@ export type StorageColumnInputTypes = ColumnTypesFromStorage<
 >;
 
 export namespace Models {
-  export type public_Post = {
-    authorId: FieldOutputTypes['public']['Post']['authorId'];
-    content: FieldOutputTypes['public']['Post']['content'];
-    createdAt: FieldOutputTypes['public']['Post']['createdAt'];
-    id: FieldOutputTypes['public']['Post']['id'];
-    title: FieldOutputTypes['public']['Post']['title'];
-    updatedAt: FieldOutputTypes['public']['Post']['updatedAt'];
-    author: public_User;
-    readonly [RelationKeys]?: 'author';
+  export type public_Asset = {
+    exchange: FieldOutputTypes['public']['Asset']['exchange'];
+    id: FieldOutputTypes['public']['Asset']['id'];
+    symbol: FieldOutputTypes['public']['Asset']['symbol'];
+    timezone: FieldOutputTypes['public']['Asset']['timezone'];
+    bars: public_Bar[];
+    sessions: public_TradingSession[];
+    weeklyImports: public_WeeklyImport[];
+    weeks: public_Week[];
+    readonly [RelationKeys]?: 'bars' | 'sessions' | 'weeklyImports' | 'weeks';
   };
-  export type public_User = {
-    createdAt: FieldOutputTypes['public']['User']['createdAt'];
-    email: FieldOutputTypes['public']['User']['email'];
-    id: FieldOutputTypes['public']['User']['id'];
-    name: FieldOutputTypes['public']['User']['name'];
-    updatedAt: FieldOutputTypes['public']['User']['updatedAt'];
-    username: FieldOutputTypes['public']['User']['username'];
-    posts: public_Post[];
-    readonly [RelationKeys]?: 'posts';
+  export type public_AtrValue = {
+    assetId: FieldOutputTypes['public']['AtrValue']['assetId'];
+    method: FieldOutputTypes['public']['AtrValue']['method'];
+    period: FieldOutputTypes['public']['AtrValue']['period'];
+    tf: FieldOutputTypes['public']['AtrValue']['tf'];
+    ts: FieldOutputTypes['public']['AtrValue']['ts'];
+    value: FieldOutputTypes['public']['AtrValue']['value'];
+    bar: public_Bar;
+    readonly [RelationKeys]?: 'bar';
+  };
+  export type public_Bar = {
+    assetId: FieldOutputTypes['public']['Bar']['assetId'];
+    buyVolume: FieldOutputTypes['public']['Bar']['buyVolume'];
+    c: FieldOutputTypes['public']['Bar']['c'];
+    h: FieldOutputTypes['public']['Bar']['h'];
+    l: FieldOutputTypes['public']['Bar']['l'];
+    o: FieldOutputTypes['public']['Bar']['o'];
+    sessionDate: FieldOutputTypes['public']['Bar']['sessionDate'];
+    tf: FieldOutputTypes['public']['Bar']['tf'];
+    ts: FieldOutputTypes['public']['Bar']['ts'];
+    v: FieldOutputTypes['public']['Bar']['v'];
+    asset: public_Asset;
+    atrValues: public_AtrValue[];
+    session: public_TradingSession;
+    readonly [RelationKeys]?: 'asset' | 'atrValues' | 'session';
+  };
+  export type public_Label = {
+    createdAt: FieldOutputTypes['public']['Label']['createdAt'];
+    id: FieldOutputTypes['public']['Label']['id'];
+    name: FieldOutputTypes['public']['Label']['name'];
+    notes: FieldOutputTypes['public']['Label']['notes'];
+    specId: FieldOutputTypes['public']['Label']['specId'];
+    tf: FieldOutputTypes['public']['Label']['tf'];
+    weekId: FieldOutputTypes['public']['Label']['weekId'];
+    spec: public_NormSpec | null;
+    week: public_Week;
+    readonly [RelationKeys]?: 'spec' | 'week';
+  };
+  export type public_NormPoint = {
+    buyVolume: FieldOutputTypes['public']['NormPoint']['buyVolume'];
+    c: FieldOutputTypes['public']['NormPoint']['c'];
+    h: FieldOutputTypes['public']['NormPoint']['h'];
+    idx: FieldOutputTypes['public']['NormPoint']['idx'];
+    l: FieldOutputTypes['public']['NormPoint']['l'];
+    o: FieldOutputTypes['public']['NormPoint']['o'];
+    sessionDate: FieldOutputTypes['public']['NormPoint']['sessionDate'];
+    sessionNo: FieldOutputTypes['public']['NormPoint']['sessionNo'];
+    specId: FieldOutputTypes['public']['NormPoint']['specId'];
+    tf: FieldOutputTypes['public']['NormPoint']['tf'];
+    tm: FieldOutputTypes['public']['NormPoint']['tm'];
+    ts: FieldOutputTypes['public']['NormPoint']['ts'];
+    v: FieldOutputTypes['public']['NormPoint']['v'];
+    weekId: FieldOutputTypes['public']['NormPoint']['weekId'];
+    params: public_WeekNormParam;
+    readonly [RelationKeys]?: 'params';
+  };
+  export type public_NormSpec = {
+    anchorRule: FieldOutputTypes['public']['NormSpec']['anchorRule'];
+    atrAggregation: FieldOutputTypes['public']['NormSpec']['atrAggregation'];
+    atrMethod: FieldOutputTypes['public']['NormSpec']['atrMethod'];
+    atrPeriod: FieldOutputTypes['public']['NormSpec']['atrPeriod'];
+    atrTf: FieldOutputTypes['public']['NormSpec']['atrTf'];
+    id: FieldOutputTypes['public']['NormSpec']['id'];
+    levelMultiples: FieldOutputTypes['public']['NormSpec']['levelMultiples'];
+    name: FieldOutputTypes['public']['NormSpec']['name'];
+    labels: public_Label[];
+    weekParams: public_WeekNormParam[];
+    readonly [RelationKeys]?: 'labels' | 'weekParams';
+  };
+  export type public_TradingSession = {
+    assetId: FieldOutputTypes['public']['TradingSession']['assetId'];
+    sessionClose: FieldOutputTypes['public']['TradingSession']['sessionClose'];
+    sessionDate: FieldOutputTypes['public']['TradingSession']['sessionDate'];
+    sessionOpen: FieldOutputTypes['public']['TradingSession']['sessionOpen'];
+    sessionType: FieldOutputTypes['public']['TradingSession']['sessionType'];
+    asset: public_Asset;
+    bars: public_Bar[];
+    readonly [RelationKeys]?: 'asset' | 'bars';
+  };
+  export type public_Week = {
+    anchorDate: FieldOutputTypes['public']['Week']['anchorDate'];
+    anchorPrice: FieldOutputTypes['public']['Week']['anchorPrice'];
+    assetId: FieldOutputTypes['public']['Week']['assetId'];
+    firstSessionDate: FieldOutputTypes['public']['Week']['firstSessionDate'];
+    id: FieldOutputTypes['public']['Week']['id'];
+    isComplete: FieldOutputTypes['public']['Week']['isComplete'];
+    isShortened: FieldOutputTypes['public']['Week']['isShortened'];
+    lastSessionDate: FieldOutputTypes['public']['Week']['lastSessionDate'];
+    metadata: FieldOutputTypes['public']['Week']['metadata'];
+    prevWeekHigh: FieldOutputTypes['public']['Week']['prevWeekHigh'];
+    prevWeekLow: FieldOutputTypes['public']['Week']['prevWeekLow'];
+    prevWeekMidpoint: FieldOutputTypes['public']['Week']['prevWeekMidpoint'];
+    priorWeekId: FieldOutputTypes['public']['Week']['priorWeekId'];
+    tradingDays: FieldOutputTypes['public']['Week']['tradingDays'];
+    weekFrom: FieldOutputTypes['public']['Week']['weekFrom'];
+    weekTo: FieldOutputTypes['public']['Week']['weekTo'];
+    asset: public_Asset;
+    labels: public_Label[];
+    nextWeeks: public_Week[];
+    normParams: public_WeekNormParam[];
+    priorWeek: public_Week | null;
+    sourceForNormParams: public_WeekNormParam[];
+    weeklyImports: public_WeeklyImport[];
+    readonly [RelationKeys]?:
+      | 'asset'
+      | 'labels'
+      | 'nextWeeks'
+      | 'normParams'
+      | 'priorWeek'
+      | 'sourceForNormParams'
+      | 'weeklyImports';
+  };
+  export type public_WeekFeature = {
+    closeReturn: FieldOutputTypes['public']['WeekFeature']['closeReturn'];
+    highSessionDate: FieldOutputTypes['public']['WeekFeature']['highSessionDate'];
+    highTs: FieldOutputTypes['public']['WeekFeature']['highTs'];
+    lowSessionDate: FieldOutputTypes['public']['WeekFeature']['lowSessionDate'];
+    lowTs: FieldOutputTypes['public']['WeekFeature']['lowTs'];
+    maxDown: FieldOutputTypes['public']['WeekFeature']['maxDown'];
+    maxUp: FieldOutputTypes['public']['WeekFeature']['maxUp'];
+    mondayDir: FieldOutputTypes['public']['WeekFeature']['mondayDir'];
+    specId: FieldOutputTypes['public']['WeekFeature']['specId'];
+    tf: FieldOutputTypes['public']['WeekFeature']['tf'];
+    weekId: FieldOutputTypes['public']['WeekFeature']['weekId'];
+    params: public_WeekNormParam;
+    readonly [RelationKeys]?: 'params';
+  };
+  export type public_WeekLevelEvent = {
+    direction: FieldOutputTypes['public']['WeekLevelEvent']['direction'];
+    firstTouchTs: FieldOutputTypes['public']['WeekLevelEvent']['firstTouchTs'];
+    lastTouchTs: FieldOutputTypes['public']['WeekLevelEvent']['lastTouchTs'];
+    levelMultiple: FieldOutputTypes['public']['WeekLevelEvent']['levelMultiple'];
+    specId: FieldOutputTypes['public']['WeekLevelEvent']['specId'];
+    tf: FieldOutputTypes['public']['WeekLevelEvent']['tf'];
+    touchCount: FieldOutputTypes['public']['WeekLevelEvent']['touchCount'];
+    weekId: FieldOutputTypes['public']['WeekLevelEvent']['weekId'];
+    params: public_WeekNormParam;
+    readonly [RelationKeys]?: 'params';
+  };
+  export type public_WeekNormParam = {
+    atrExpectedCount: FieldOutputTypes['public']['WeekNormParam']['atrExpectedCount'];
+    atrObservationCount: FieldOutputTypes['public']['WeekNormParam']['atrObservationCount'];
+    atrSourceWeekId: FieldOutputTypes['public']['WeekNormParam']['atrSourceWeekId'];
+    atrValue: FieldOutputTypes['public']['WeekNormParam']['atrValue'];
+    prevHighNorm: FieldOutputTypes['public']['WeekNormParam']['prevHighNorm'];
+    prevLowNorm: FieldOutputTypes['public']['WeekNormParam']['prevLowNorm'];
+    prevMidNorm: FieldOutputTypes['public']['WeekNormParam']['prevMidNorm'];
+    specId: FieldOutputTypes['public']['WeekNormParam']['specId'];
+    weekId: FieldOutputTypes['public']['WeekNormParam']['weekId'];
+    atrSourceWeek: public_Week;
+    events: public_WeekLevelEvent[];
+    features: public_WeekFeature[];
+    normPoints: public_NormPoint[];
+    spec: public_NormSpec;
+    week: public_Week;
+    readonly [RelationKeys]?:
+      'atrSourceWeek' | 'events' | 'features' | 'normPoints' | 'spec' | 'week';
+  };
+  export type public_WeeklyImport = {
+    assetId: FieldOutputTypes['public']['WeeklyImport']['assetId'];
+    completedAt: FieldOutputTypes['public']['WeeklyImport']['completedAt'];
+    errors: FieldOutputTypes['public']['WeeklyImport']['errors'];
+    id: FieldOutputTypes['public']['WeeklyImport']['id'];
+    receivedAt: FieldOutputTypes['public']['WeeklyImport']['receivedAt'];
+    status: FieldOutputTypes['public']['WeeklyImport']['status'];
+    timeframeCounts: FieldOutputTypes['public']['WeeklyImport']['timeframeCounts'];
+    weekFrom: FieldOutputTypes['public']['WeeklyImport']['weekFrom'];
+    asset: public_Asset;
+    week: public_Week;
+    readonly [RelationKeys]?: 'asset' | 'week';
   };
 }
 
 export declare const models: {
   public: {
-    Post: Models.public_Post;
-    User: Models.public_User;
+    Asset: Models.public_Asset;
+    AtrValue: Models.public_AtrValue;
+    Bar: Models.public_Bar;
+    Label: Models.public_Label;
+    NormPoint: Models.public_NormPoint;
+    NormSpec: Models.public_NormSpec;
+    TradingSession: Models.public_TradingSession;
+    Week: Models.public_Week;
+    WeekFeature: Models.public_WeekFeature;
+    WeekLevelEvent: Models.public_WeekLevelEvent;
+    WeekNormParam: Models.public_WeekNormParam;
+    WeeklyImport: Models.public_WeeklyImport;
   };
 };
 
@@ -351,26 +522,16 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
-            readonly Post: {
+            readonly assets: {
               columns: {
-                readonly authorId: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
-                  readonly nullable: false;
-                  readonly many: false;
-                };
-                readonly content: {
+                readonly exchange: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly createdAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
-                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'NSE'>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -383,27 +544,86 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
-                readonly title: {
+                readonly symbol: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
+                readonly timezone: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'Asia/Kolkata'>;
+                  };
                   readonly many: false;
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['symbol'] }];
+              indexes: readonly [];
+              foreignKeys: readonly [];
+            };
+            readonly atr_values: {
+              columns: {
+                readonly asset_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly method: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 30 };
+                  readonly many: false;
+                };
+                readonly period: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly value: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 6 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly ['asset_id', 'tf', 'period', 'method', 'ts'];
+              };
               uniques: readonly [];
               indexes: readonly [
                 {
-                  readonly name: 'Post_authorId_idx_e47547ed';
-                  readonly prefix: 'Post_authorId_idx';
-                  readonly columns: readonly ['authorId'];
+                  readonly name: 'atr_values_asset_id_tf_period_method_idx_c37ca6d7';
+                  readonly prefix: 'atr_values_asset_id_tf_period_method_idx';
+                  readonly columns: readonly ['asset_id', 'tf', 'period', 'method'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'atr_values_asset_id_tf_ts_idx_7d2dedd1';
+                  readonly prefix: 'atr_values_asset_id_tf_ts_idx';
+                  readonly columns: readonly ['asset_id', 'tf', 'ts'];
                   readonly unique: false;
                 },
               ];
@@ -411,36 +631,149 @@ type ContractBase = Omit<
                 {
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'Post';
-                    readonly columns: readonly ['authorId'];
+                    readonly tableName: 'atr_values';
+                    readonly columns: readonly ['asset_id', 'tf', 'ts'];
                   };
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'User';
-                    readonly columns: readonly ['id'];
+                    readonly tableName: 'bars';
+                    readonly columns: readonly ['asset_id', 'tf', 'ts'];
                   };
                 },
               ];
             };
-            readonly User: {
+            readonly bars: {
               columns: {
-                readonly createdAt: {
+                readonly asset_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly buy_volume: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 20; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly c: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly h: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly l: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly o: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly v: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['asset_id', 'tf', 'ts'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'bars_asset_id_idx_0cb19679';
+                  readonly prefix: 'bars_asset_id_idx';
+                  readonly columns: readonly ['asset_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'bars_asset_id_session_date_idx_fc9d87d8';
+                  readonly prefix: 'bars_asset_id_session_date_idx';
+                  readonly columns: readonly ['asset_id', 'session_date'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'bars_asset_id_tf_session_date_ts_idx_2f0f009d';
+                  readonly prefix: 'bars_asset_id_tf_session_date_ts_idx';
+                  readonly columns: readonly ['asset_id', 'tf', 'session_date', 'ts'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bars';
+                    readonly columns: readonly ['asset_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'assets';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'bars';
+                    readonly columns: readonly ['asset_id', 'session_date'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'trading_sessions';
+                    readonly columns: readonly ['asset_id', 'session_date'];
+                  };
+                },
+              ];
+            };
+            readonly labels: {
+              columns: {
+                readonly created_at: {
                   readonly dataType: 'pg/timestamptz';
                   readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
-                  readonly typeParams: { readonly precision: 3 };
-                  readonly many: false;
-                };
-                readonly email: {
-                  readonly dataType: 'pg/text';
-                  readonly codecId: 'pg/text@1';
-                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
                   readonly many: false;
                 };
                 readonly id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'function';
@@ -451,27 +784,933 @@ type ContractBase = Omit<
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
-                  readonly nullable: true;
-                  readonly many: false;
-                };
-                readonly updatedAt: {
-                  readonly dataType: 'pg/timestamptz';
-                  readonly codecId: 'pg/timestamptz-date@1';
                   readonly nullable: false;
-                  readonly typeParams: { readonly precision: 3 };
                   readonly many: false;
                 };
-                readonly username: {
+                readonly notes: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly spec_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['email'] }];
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'labels_spec_id_idx_485fe2af';
+                  readonly prefix: 'labels_spec_id_idx';
+                  readonly columns: readonly ['spec_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'labels_week_id_idx_29dcecdb';
+                  readonly prefix: 'labels_week_id_idx';
+                  readonly columns: readonly ['week_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'labels_week_id_spec_id_idx_7f64d536';
+                  readonly prefix: 'labels_week_id_spec_id_idx';
+                  readonly columns: readonly ['week_id', 'spec_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'labels';
+                    readonly columns: readonly ['week_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'labels';
+                    readonly columns: readonly ['spec_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'norm_specs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly norm_points: {
+              columns: {
+                readonly buy_volume: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 20; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly c: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly h: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly idx: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly l: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly o: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly session_no: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly spec_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly tm: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly v: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['week_id', 'spec_id', 'tf', 'idx'] };
+              uniques: readonly [{ readonly columns: readonly ['week_id', 'spec_id', 'tf', 'ts'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'norm_points_week_id_spec_id_idx_7f64d536';
+                  readonly prefix: 'norm_points_week_id_spec_id_idx';
+                  readonly columns: readonly ['week_id', 'spec_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'norm_points_week_id_spec_id_tf_tm_idx_11024b87';
+                  readonly prefix: 'norm_points_week_id_spec_id_tf_tm_idx';
+                  readonly columns: readonly ['week_id', 'spec_id', 'tf', 'tm'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'norm_points';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                },
+              ];
+            };
+            readonly norm_specs: {
+              columns: {
+                readonly anchor_rule: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<
+                      'pg/text@1',
+                      'PREV_WEEK_LAST_SESSION_CLOSE'
+                    >;
+                  };
+                  readonly many: false;
+                };
+                readonly atr_aggregation: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'AVG_PREVIOUS_WEEK'>;
+                  };
+                  readonly many: false;
+                };
+                readonly atr_method: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly atr_period: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly atr_tf: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', '1D'>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly level_multiples: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly many: { readonly elementNullable: false };
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['name'] }];
               indexes: readonly [];
               foreignKeys: readonly [];
+            };
+            readonly trading_sessions: {
+              columns: {
+                readonly asset_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly session_close: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly session_open: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly session_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'REGULAR'>;
+                  };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['asset_id', 'session_date'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'trading_sessions_asset_id_idx_0cb19679';
+                  readonly prefix: 'trading_sessions_asset_id_idx';
+                  readonly columns: readonly ['asset_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'trading_sessions_session_date_idx_0ee8b10f';
+                  readonly prefix: 'trading_sessions_session_date_idx';
+                  readonly columns: readonly ['session_date'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'trading_sessions';
+                    readonly columns: readonly ['asset_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'assets';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly week_features: {
+              columns: {
+                readonly close_return: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly high_session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly high_ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly low_session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly low_ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly max_down: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly max_up: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly monday_dir: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly spec_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['week_id', 'spec_id', 'tf'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'week_features_week_id_spec_id_idx_7f64d536';
+                  readonly prefix: 'week_features_week_id_spec_id_idx';
+                  readonly columns: readonly ['week_id', 'spec_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_features';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                },
+              ];
+            };
+            readonly week_level_events: {
+              columns: {
+                readonly direction: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly first_touch_ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly last_touch_ts: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 6 };
+                  readonly many: false;
+                };
+                readonly level_multiple: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 8; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly spec_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tf: {
+                  readonly dataType: 'pg/varchar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly length: 10 };
+                  readonly many: false;
+                };
+                readonly touch_count: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: {
+                readonly columns: readonly [
+                  'week_id',
+                  'spec_id',
+                  'tf',
+                  'direction',
+                  'level_multiple',
+                ];
+              };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'week_level_events_week_id_spec_id_idx_7f64d536';
+                  readonly prefix: 'week_level_events_week_id_spec_id_idx';
+                  readonly columns: readonly ['week_id', 'spec_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_level_events';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['week_id', 'spec_id'];
+                  };
+                },
+              ];
+            };
+            readonly week_norm_params: {
+              columns: {
+                readonly atr_expected_count: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly atr_observation_count: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly atr_source_week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly atr_value: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 6 };
+                  readonly many: false;
+                };
+                readonly prev_high_norm: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly prev_low_norm: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly prev_mid_norm: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                  readonly many: false;
+                };
+                readonly spec_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['week_id', 'spec_id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'week_norm_params_atr_source_week_id_idx_8764015b';
+                  readonly prefix: 'week_norm_params_atr_source_week_id_idx';
+                  readonly columns: readonly ['atr_source_week_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'week_norm_params_spec_id_idx_485fe2af';
+                  readonly prefix: 'week_norm_params_spec_id_idx';
+                  readonly columns: readonly ['spec_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'week_norm_params_week_id_idx_29dcecdb';
+                  readonly prefix: 'week_norm_params_week_id_idx';
+                  readonly columns: readonly ['week_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['week_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['spec_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'norm_specs';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'week_norm_params';
+                    readonly columns: readonly ['atr_source_week_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly weekly_imports: {
+              columns: {
+                readonly asset_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly completed_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly errors: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly received_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PROCESSING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly timeframe_counts: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly week_from: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['asset_id', 'week_from'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'weekly_imports_asset_id_idx_0cb19679';
+                  readonly prefix: 'weekly_imports_asset_id_idx';
+                  readonly columns: readonly ['asset_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weekly_imports';
+                    readonly columns: readonly ['asset_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'assets';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weekly_imports';
+                    readonly columns: readonly ['asset_id', 'week_from'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['asset_id', 'week_from'];
+                  };
+                },
+              ];
+            };
+            readonly weeks: {
+              columns: {
+                readonly anchor_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly anchor_price: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly asset_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly first_session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly is_complete: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly is_shortened: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly last_session_date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly metadata: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly prev_week_high: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly prev_week_low: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly prev_week_midpoint: {
+                  readonly dataType: 'pg/numeric';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                  readonly many: false;
+                };
+                readonly prior_week_id: {
+                  readonly dataType: 'pg/int8';
+                  readonly codecId: 'pg/int8@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly trading_days: {
+                  readonly dataType: 'pg/int2';
+                  readonly codecId: 'pg/int2@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly week_from: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly week_to: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['asset_id', 'week_from'] },
+                { readonly columns: readonly ['asset_id', 'id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'weeks_asset_id_idx_0cb19679';
+                  readonly prefix: 'weeks_asset_id_idx';
+                  readonly columns: readonly ['asset_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'weeks_asset_id_prior_week_id_idx_ef6234c3';
+                  readonly prefix: 'weeks_asset_id_prior_week_id_idx';
+                  readonly columns: readonly ['asset_id', 'prior_week_id'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'weeks_asset_id_week_from_week_to_idx_9005a9ab';
+                  readonly prefix: 'weeks_asset_id_week_from_week_to_idx';
+                  readonly columns: readonly ['asset_id', 'week_from', 'week_to'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['asset_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'assets';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['asset_id', 'prior_week_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'weeks';
+                    readonly columns: readonly ['asset_id', 'id'];
+                  };
+                },
+              ];
             };
           };
         };
@@ -484,83 +1723,516 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
-    readonly Post: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-    readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+    readonly assets: { readonly namespace: 'public' & NamespaceId; readonly model: 'Asset' };
+    readonly atr_values: { readonly namespace: 'public' & NamespaceId; readonly model: 'AtrValue' };
+    readonly bars: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
+    readonly labels: { readonly namespace: 'public' & NamespaceId; readonly model: 'Label' };
+    readonly norm_points: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'NormPoint';
+    };
+    readonly norm_specs: { readonly namespace: 'public' & NamespaceId; readonly model: 'NormSpec' };
+    readonly trading_sessions: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'TradingSession';
+    };
+    readonly week_features: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WeekFeature';
+    };
+    readonly week_level_events: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WeekLevelEvent';
+    };
+    readonly week_norm_params: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WeekNormParam';
+    };
+    readonly weekly_imports: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'WeeklyImport';
+    };
+    readonly weeks: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
   };
   readonly domain: {
     readonly namespaces: {
       readonly public: {
         readonly models: {
-          readonly Post: {
+          readonly Asset: {
             readonly fields: {
-              readonly authorId: {
+              readonly exchange: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
-              };
-              readonly content: {
-                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
-              };
-              readonly createdAt: {
-                readonly nullable: false;
-                readonly type: {
-                  readonly kind: 'scalar';
-                  readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
-                };
               };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
-              readonly title: {
+              readonly symbol: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly updatedAt: {
+              readonly timezone: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly bars: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assetId'];
+                };
+              };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TradingSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assetId'];
+                };
+              };
+              readonly weeklyImports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeeklyImport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assetId'];
+                };
+              };
+              readonly weeks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['assetId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'assets';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly exchange: { readonly column: 'exchange' };
+                readonly id: { readonly column: 'id' };
+                readonly symbol: { readonly column: 'symbol' };
+                readonly timezone: { readonly column: 'timezone' };
+              };
+            };
+          };
+          readonly AtrValue: {
+            readonly fields: {
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly method: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 30 };
+                };
+              };
+              readonly period: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly tf: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly ts: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly value: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 6 };
                 };
               };
             };
             readonly relations: {
-              readonly author: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
+              readonly bar: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
                 readonly cardinality: 'N:1';
                 readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['authorId'];
+                  readonly localFields: readonly ['assetId', 'tf', 'ts'];
+                  readonly targetFields: readonly ['assetId', 'tf', 'ts'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'atr_values';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assetId: { readonly column: 'asset_id' };
+                readonly method: { readonly column: 'method' };
+                readonly period: { readonly column: 'period' };
+                readonly tf: { readonly column: 'tf' };
+                readonly ts: { readonly column: 'ts' };
+                readonly value: { readonly column: 'value' };
+              };
+            };
+          };
+          readonly Bar: {
+            readonly fields: {
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly buyVolume: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 20; readonly scale: 4 };
+                };
+              };
+              readonly c: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly h: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly l: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly o: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly sessionDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly tf: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly ts: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly v: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly asset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['assetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly atrValues: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'AtrValue';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'tf', 'ts'];
+                  readonly targetFields: readonly ['assetId', 'tf', 'ts'];
+                };
+              };
+              readonly session: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'TradingSession';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'sessionDate'];
+                  readonly targetFields: readonly ['assetId', 'sessionDate'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'bars';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assetId: { readonly column: 'asset_id' };
+                readonly buyVolume: { readonly column: 'buy_volume' };
+                readonly c: { readonly column: 'c' };
+                readonly h: { readonly column: 'h' };
+                readonly l: { readonly column: 'l' };
+                readonly o: { readonly column: 'o' };
+                readonly sessionDate: { readonly column: 'session_date' };
+                readonly tf: { readonly column: 'tf' };
+                readonly ts: { readonly column: 'ts' };
+                readonly v: { readonly column: 'v' };
+              };
+            };
+          };
+          readonly Label: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly notes: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly specId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tf: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly weekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly spec: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormSpec';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['specId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly week: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['weekId'];
                   readonly targetFields: readonly ['id'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'Post';
+              readonly table: 'labels';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly authorId: { readonly column: 'authorId' };
-                readonly content: { readonly column: 'content' };
-                readonly createdAt: { readonly column: 'createdAt' };
+                readonly createdAt: { readonly column: 'created_at' };
                 readonly id: { readonly column: 'id' };
-                readonly title: { readonly column: 'title' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly name: { readonly column: 'name' };
+                readonly notes: { readonly column: 'notes' };
+                readonly specId: { readonly column: 'spec_id' };
+                readonly tf: { readonly column: 'tf' };
+                readonly weekId: { readonly column: 'week_id' };
               };
             };
           };
-          readonly User: {
+          readonly NormPoint: {
             readonly fields: {
-              readonly createdAt: {
+              readonly buyVolume: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 20; readonly scale: 4 };
+                };
+              };
+              readonly c: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly h: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly idx: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly l: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly o: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly sessionDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly sessionNo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly specId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tf: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly tm: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly ts: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
                   readonly codecId: 'pg/timestamptz-date@1';
-                  readonly typeParams: { readonly precision: 3 };
+                  readonly typeParams: { readonly precision: 6 };
                 };
               };
-              readonly email: {
+              readonly v: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly weekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly params: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'norm_points';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly buyVolume: { readonly column: 'buy_volume' };
+                readonly c: { readonly column: 'c' };
+                readonly h: { readonly column: 'h' };
+                readonly idx: { readonly column: 'idx' };
+                readonly l: { readonly column: 'l' };
+                readonly o: { readonly column: 'o' };
+                readonly sessionDate: { readonly column: 'session_date' };
+                readonly sessionNo: { readonly column: 'session_no' };
+                readonly specId: { readonly column: 'spec_id' };
+                readonly tf: { readonly column: 'tf' };
+                readonly tm: { readonly column: 'tm' };
+                readonly ts: { readonly column: 'ts' };
+                readonly v: { readonly column: 'v' };
+                readonly weekId: { readonly column: 'week_id' };
+              };
+            };
+          };
+          readonly NormSpec: {
+            readonly fields: {
+              readonly anchorRule: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly atrAggregation: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly atrMethod: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly atrPeriod: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly atrTf: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
@@ -568,11 +2240,647 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly levelMultiples: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/numeric@1' };
+                readonly many: { readonly elementNullable: false };
+              };
               readonly name: {
-                readonly nullable: true;
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
-              readonly updatedAt: {
+            };
+            readonly relations: {
+              readonly labels: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Label';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['specId'];
+                };
+              };
+              readonly weekParams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['specId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'norm_specs';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly anchorRule: { readonly column: 'anchor_rule' };
+                readonly atrAggregation: { readonly column: 'atr_aggregation' };
+                readonly atrMethod: { readonly column: 'atr_method' };
+                readonly atrPeriod: { readonly column: 'atr_period' };
+                readonly atrTf: { readonly column: 'atr_tf' };
+                readonly id: { readonly column: 'id' };
+                readonly levelMultiples: { readonly column: 'level_multiples' };
+                readonly name: { readonly column: 'name' };
+              };
+            };
+          };
+          readonly TradingSession: {
+            readonly fields: {
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly sessionClose: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly sessionDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly sessionOpen: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly sessionType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+            };
+            readonly relations: {
+              readonly asset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['assetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly bars: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'sessionDate'];
+                  readonly targetFields: readonly ['assetId', 'sessionDate'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'trading_sessions';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly assetId: { readonly column: 'asset_id' };
+                readonly sessionClose: { readonly column: 'session_close' };
+                readonly sessionDate: { readonly column: 'session_date' };
+                readonly sessionOpen: { readonly column: 'session_open' };
+                readonly sessionType: { readonly column: 'session_type' };
+              };
+            };
+          };
+          readonly Week: {
+            readonly fields: {
+              readonly anchorDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly anchorPrice: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly firstSessionDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly isComplete: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly isShortened: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly lastSessionDate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly metadata: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly prevWeekHigh: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly prevWeekLow: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly prevWeekMidpoint: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 4 };
+                };
+              };
+              readonly priorWeekId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly tradingDays: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly weekFrom: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly weekTo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+            };
+            readonly relations: {
+              readonly asset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['assetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly labels: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Label';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['weekId'];
+                };
+              };
+              readonly nextWeeks: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'id'];
+                  readonly targetFields: readonly ['assetId', 'priorWeekId'];
+                };
+              };
+              readonly normParams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['weekId'];
+                };
+              };
+              readonly priorWeek: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: 'N:1';
+                readonly nullable: true;
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'priorWeekId'];
+                  readonly targetFields: readonly ['assetId', 'id'];
+                };
+              };
+              readonly sourceForNormParams: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['atrSourceWeekId'];
+                };
+              };
+              readonly weeklyImports: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeeklyImport';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'weekFrom'];
+                  readonly targetFields: readonly ['assetId', 'weekFrom'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'weeks';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly anchorDate: { readonly column: 'anchor_date' };
+                readonly anchorPrice: { readonly column: 'anchor_price' };
+                readonly assetId: { readonly column: 'asset_id' };
+                readonly firstSessionDate: { readonly column: 'first_session_date' };
+                readonly id: { readonly column: 'id' };
+                readonly isComplete: { readonly column: 'is_complete' };
+                readonly isShortened: { readonly column: 'is_shortened' };
+                readonly lastSessionDate: { readonly column: 'last_session_date' };
+                readonly metadata: { readonly column: 'metadata' };
+                readonly prevWeekHigh: { readonly column: 'prev_week_high' };
+                readonly prevWeekLow: { readonly column: 'prev_week_low' };
+                readonly prevWeekMidpoint: { readonly column: 'prev_week_midpoint' };
+                readonly priorWeekId: { readonly column: 'prior_week_id' };
+                readonly tradingDays: { readonly column: 'trading_days' };
+                readonly weekFrom: { readonly column: 'week_from' };
+                readonly weekTo: { readonly column: 'week_to' };
+              };
+            };
+          };
+          readonly WeekFeature: {
+            readonly fields: {
+              readonly closeReturn: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly highSessionDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly highTs: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly lowSessionDate: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
+              readonly lowTs: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly maxDown: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly maxUp: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly mondayDir: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly specId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tf: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly weekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly params: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'week_features';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly closeReturn: { readonly column: 'close_return' };
+                readonly highSessionDate: { readonly column: 'high_session_date' };
+                readonly highTs: { readonly column: 'high_ts' };
+                readonly lowSessionDate: { readonly column: 'low_session_date' };
+                readonly lowTs: { readonly column: 'low_ts' };
+                readonly maxDown: { readonly column: 'max_down' };
+                readonly maxUp: { readonly column: 'max_up' };
+                readonly mondayDir: { readonly column: 'monday_dir' };
+                readonly specId: { readonly column: 'spec_id' };
+                readonly tf: { readonly column: 'tf' };
+                readonly weekId: { readonly column: 'week_id' };
+              };
+            };
+          };
+          readonly WeekLevelEvent: {
+            readonly fields: {
+              readonly direction: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly firstTouchTs: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly lastTouchTs: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 6 };
+                };
+              };
+              readonly levelMultiple: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 8; readonly scale: 4 };
+                };
+              };
+              readonly specId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly tf: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sql/varchar@1';
+                  readonly typeParams: { readonly length: 10 };
+                };
+              };
+              readonly touchCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly weekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly params: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekNormParam';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'week_level_events';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly direction: { readonly column: 'direction' };
+                readonly firstTouchTs: { readonly column: 'first_touch_ts' };
+                readonly lastTouchTs: { readonly column: 'last_touch_ts' };
+                readonly levelMultiple: { readonly column: 'level_multiple' };
+                readonly specId: { readonly column: 'spec_id' };
+                readonly tf: { readonly column: 'tf' };
+                readonly touchCount: { readonly column: 'touch_count' };
+                readonly weekId: { readonly column: 'week_id' };
+              };
+            };
+          };
+          readonly WeekNormParam: {
+            readonly fields: {
+              readonly atrExpectedCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly atrObservationCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int2@1' };
+              };
+              readonly atrSourceWeekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly atrValue: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 6 };
+                };
+              };
+              readonly prevHighNorm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly prevLowNorm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly prevMidNorm: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/numeric@1';
+                  readonly typeParams: { readonly precision: 14; readonly scale: 8 };
+                };
+              };
+              readonly specId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly weekId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+            };
+            readonly relations: {
+              readonly atrSourceWeek: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['atrSourceWeekId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly events: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekLevelEvent';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+              readonly features: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'WeekFeature';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+              readonly normPoints: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormPoint';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['weekId', 'specId'];
+                  readonly targetFields: readonly ['weekId', 'specId'];
+                };
+              };
+              readonly spec: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'NormSpec';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['specId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly week: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['weekId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'week_norm_params';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly atrExpectedCount: { readonly column: 'atr_expected_count' };
+                readonly atrObservationCount: { readonly column: 'atr_observation_count' };
+                readonly atrSourceWeekId: { readonly column: 'atr_source_week_id' };
+                readonly atrValue: { readonly column: 'atr_value' };
+                readonly prevHighNorm: { readonly column: 'prev_high_norm' };
+                readonly prevLowNorm: { readonly column: 'prev_low_norm' };
+                readonly prevMidNorm: { readonly column: 'prev_mid_norm' };
+                readonly specId: { readonly column: 'spec_id' };
+                readonly weekId: { readonly column: 'week_id' };
+              };
+            };
+          };
+          readonly WeeklyImport: {
+            readonly fields: {
+              readonly assetId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly errors: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int8@1' };
+              };
+              readonly receivedAt: {
                 readonly nullable: false;
                 readonly type: {
                   readonly kind: 'scalar';
@@ -580,31 +2888,54 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
-              readonly username: {
-                readonly nullable: true;
+              readonly status: {
+                readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly timeframeCounts: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly weekFrom: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
               };
             };
             readonly relations: {
-              readonly posts: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Post' };
-                readonly cardinality: '1:N';
+              readonly asset: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Asset';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
                 readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['authorId'];
+                  readonly localFields: readonly ['assetId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly week: {
+                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Week' };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['assetId', 'weekFrom'];
+                  readonly targetFields: readonly ['assetId', 'weekFrom'];
                 };
               };
             };
             readonly storage: {
-              readonly table: 'User';
+              readonly table: 'weekly_imports';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly createdAt: { readonly column: 'createdAt' };
-                readonly email: { readonly column: 'email' };
+                readonly assetId: { readonly column: 'asset_id' };
+                readonly completedAt: { readonly column: 'completed_at' };
+                readonly errors: { readonly column: 'errors' };
                 readonly id: { readonly column: 'id' };
-                readonly name: { readonly column: 'name' };
-                readonly updatedAt: { readonly column: 'updatedAt' };
-                readonly username: { readonly column: 'username' };
+                readonly receivedAt: { readonly column: 'received_at' };
+                readonly status: { readonly column: 'status' };
+                readonly timeframeCounts: { readonly column: 'timeframe_counts' };
+                readonly weekFrom: { readonly column: 'week_from' };
               };
             };
           };
@@ -644,71 +2975,6 @@ type ContractBase = Omit<
     };
   };
   readonly extensions: {};
-  readonly execution: {
-    readonly executionHash: ExecutionHash;
-    readonly mutations: {
-      readonly defaults: readonly [
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'Post';
-            readonly field: 'createdAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'Post';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'User';
-            readonly field: 'createdAt';
-            readonly namespace: 'public';
-          };
-        },
-        {
-          readonly onCreate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly onUpdate: {
-            readonly id: 'timestampNow';
-            readonly kind: 'generator';
-            readonly params: { readonly precision: 3 };
-          };
-          readonly ref: {
-            readonly entry: 'User';
-            readonly field: 'updatedAt';
-            readonly namespace: 'public';
-          };
-        },
-      ];
-    };
-  };
   readonly meta: {};
   readonly profileHash: ProfileHash;
 };

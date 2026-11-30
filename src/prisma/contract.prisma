@@ -1,21 +1,329 @@
 // use prisma-8
 
-model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+// ==========================================
+// 1. ASSETS
+// ==========================================
+model Asset {
+  id            Int              @id @default(autoincrement())
+  symbol        String           @unique
+  exchange      String           @default("NSE")
+  timezone      String           @default("Asia/Kolkata")
+
+  sessions      TradingSession[]
+  bars          Bar[]
+  weeks         Week[]
+  weeklyImports WeeklyImport[]
+
+  @@map("assets")
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+// ==========================================
+// 2. TRADING SESSIONS
+// ==========================================
+model TradingSession {
+  assetId      Int                    @map("asset_id")
+  sessionDate  Date                   @map("session_date")
+  sessionOpen  DateTime(precision: 6) @map("session_open")
+  sessionClose DateTime(precision: 6) @map("session_close")
+  sessionType  String                 @default("REGULAR") @map("session_type")
+
+  asset        Asset                  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  bars         Bar[]
+
+  @@id([assetId, sessionDate])
+  @@index([sessionDate])
+  @@map("trading_sessions")
+}
+
+// ==========================================
+// 3. RAW MARKET DATA
+// ==========================================
+model Bar {
+  assetId     Int                                  @map("asset_id")
+  tf          String(storage: varchar, length: 10)
+  ts          DateTime(precision: 6)
+  sessionDate Date                                 @map("session_date")
+
+  o           Decimal(precision: 14, scale: 4)
+  h           Decimal(precision: 14, scale: 4)
+  l           Decimal(precision: 14, scale: 4)
+  c           Decimal(precision: 14, scale: 4)
+
+  v           BigInt?
+  buyVolume   Decimal(precision: 20, scale: 4)?    @map("buy_volume")
+
+  asset       Asset                                @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  session     TradingSession                       @relation(fields: [assetId, sessionDate], references: [assetId, sessionDate], onDelete: Restrict)
+
+  atrValues   AtrValue[]
+
+  @@id([assetId, tf, ts])
+  @@index([assetId, tf, sessionDate, ts])
+  @@map("bars")
+}
+
+// ==========================================
+// 4. ATR VALUES
+// ==========================================
+model AtrValue {
+  assetId Int                                  @map("asset_id")
+  tf      String(storage: varchar, length: 10)
+  period  Int(storage: int2)
+  method  String(storage: varchar, length: 30)
+
+  ts      DateTime(precision: 6)
+  value   Decimal(precision: 14, scale: 6)
+
+  bar     Bar                                  @relation(fields: [assetId, tf, ts], references: [assetId, tf, ts], onDelete: Cascade)
+
+  @@id([assetId, tf, period, method, ts])
+  @@index([assetId, tf, period, method])
+  @@map("atr_values")
+}
+
+// ==========================================
+// 5. WEEKS
+// ==========================================
+model Week {
+  id                  BigInt                            @id @default(autoincrement())
+  assetId             Int                               @map("asset_id")
+
+  weekFrom            Date                              @map("week_from")
+  weekTo              Date                              @map("week_to")
+
+  firstSessionDate    Date                              @map("first_session_date")
+  lastSessionDate     Date                              @map("last_session_date")
+
+  tradingDays         Int(storage: int2)                @map("trading_days")
+  isShortened         Boolean                           @default(false) @map("is_shortened")
+  isComplete          Boolean                           @default(false) @map("is_complete")
+
+  // Previous completed week
+  priorWeekId         BigInt?                           @map("prior_week_id")
+
+  // Current week's anchor
+  anchorDate          Date?                             @map("anchor_date")
+  anchorPrice         Decimal(precision: 14, scale: 4)? @map("anchor_price")
+
+  // Previous week's reference levels
+  prevWeekHigh        Decimal(precision: 14, scale: 4)? @map("prev_week_high")
+  prevWeekLow         Decimal(precision: 14, scale: 4)? @map("prev_week_low")
+
+  // Calculated by backend
+  prevWeekMidpoint    Decimal(precision: 14, scale: 4)? @map("prev_week_midpoint")
+
+  metadata            Jsonb?
+
+  asset               Asset                             @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  // Self-referencing previous week relationship
+  priorWeek           Week?                             @relation("WeekChain", fields: [assetId, priorWeekId], references: [assetId, id], onDelete: Restrict)
+
+  nextWeeks           Week[]                            @relation("WeekChain")
+
+  // Normalization relationships
+  normParams          WeekNormParam[]                   @relation("WeekNormParams")
+
+  sourceForNormParams WeekNormParam[]                   @relation("AtrSourceWeek")
+
+  labels              Label[]
+
+  weeklyImports       WeeklyImport[]                    @relation("WeeklyImport")
+
+  @@unique([assetId, weekFrom])
+  @@unique([assetId, id])
+  @@index([assetId, weekFrom, weekTo])
+  @@map("weeks")
+}
+
+// ==========================================
+// 6. NORMALIZATION SPECIFICATIONS
+// ==========================================
+model NormSpec {
+  id             Int                @id @default(autoincrement())
+  name           String             @unique
+
+  atrTf          String             @default("1D") @map("atr_tf")
+  atrPeriod      Int(storage: int2) @map("atr_period")
+  atrMethod      String             @map("atr_method")
+
+  atrAggregation String             @default("AVG_PREVIOUS_WEEK") @map("atr_aggregation")
+
+  anchorRule     String             @default("PREV_WEEK_LAST_SESSION_CLOSE") @map("anchor_rule")
+
+  levelMultiples Decimal[]          @map("level_multiples")
+
+  weekParams     WeekNormParam[]
+  labels         Label[]
+
+  @@map("norm_specs")
+}
+
+// ==========================================
+// 7. WEEK NORMALIZATION PARAMETERS
+// ==========================================
+model WeekNormParam {
+  weekId              BigInt                           @map("week_id")
+  specId              Int                              @map("spec_id")
+
+  // Previous week used for ATR calculation
+  atrSourceWeekId     BigInt                           @map("atr_source_week_id")
+
+  atrValue            Decimal(precision: 14, scale: 6) @map("atr_value")
+
+  atrObservationCount Int(storage: int2)               @map("atr_observation_count")
+  atrExpectedCount    Int(storage: int2)               @map("atr_expected_count")
+
+  // Normalized previous-week reference levels
+  prevHighNorm        Decimal(precision: 14, scale: 8) @map("prev_high_norm")
+  prevLowNorm         Decimal(precision: 14, scale: 8) @map("prev_low_norm")
+
+  prevMidNorm         Decimal(precision: 14, scale: 8) @map("prev_mid_norm")
+
+  week                Week                             @relation("WeekNormParams", fields: [weekId], references: [id], onDelete: Cascade)
+
+  spec                NormSpec                         @relation(fields: [specId], references: [id], onDelete: Restrict)
+
+  atrSourceWeek       Week                             @relation("AtrSourceWeek", fields: [atrSourceWeekId], references: [id], onDelete: Restrict)
+
+  normPoints          NormPoint[]
+  features            WeekFeature[]
+  events              WeekLevelEvent[]
+
+  @@id([weekId, specId])
+  @@index([atrSourceWeekId])
+  @@map("week_norm_params")
+}
+
+// ==========================================
+// 8. NORMALIZED PRICE POINTS
+// ==========================================
+model NormPoint {
+  weekId      BigInt                               @map("week_id")
+  specId      Int                                  @map("spec_id")
+
+  tf          String(storage: varchar, length: 10)
+  idx         Int
+
+  ts          DateTime(precision: 6)
+  sessionDate Date                                 @map("session_date")
+
+  sessionNo   Int                                  @map("session_no")
+  tm          Int
+
+  // Normalized OHLC
+  o           Decimal(precision: 14, scale: 8)
+  h           Decimal(precision: 14, scale: 8)
+  l           Decimal(precision: 14, scale: 8)
+  c           Decimal(precision: 14, scale: 8)
+
+  v           BigInt?
+  buyVolume   Decimal(precision: 20, scale: 4)?    @map("buy_volume")
+
+  params      WeekNormParam                        @relation(fields: [weekId, specId], references: [weekId, specId], onDelete: Cascade)
+
+  @@id([weekId, specId, tf, idx])
+  @@unique([weekId, specId, tf, ts])
+  @@index([weekId, specId, tf, tm])
+  @@map("norm_points")
+}
+
+// ==========================================
+// 9. WEEKLY FEATURES
+// ==========================================
+model WeekFeature {
+  weekId          BigInt                               @map("week_id")
+  specId          Int                                  @map("spec_id")
+
+  tf              String(storage: varchar, length: 10)
+
+  maxUp           Decimal(precision: 14, scale: 8)?    @map("max_up")
+  maxDown         Decimal(precision: 14, scale: 8)?    @map("max_down")
+  closeReturn     Decimal(precision: 14, scale: 8)?    @map("close_return")
+
+  highTs          DateTime(precision: 6)?              @map("high_ts")
+  lowTs           DateTime(precision: 6)?              @map("low_ts")
+
+  highSessionDate Date?                                @map("high_session_date")
+  lowSessionDate  Date?                                @map("low_session_date")
+
+  mondayDir       Int(storage: int2)?                  @map("monday_dir")
+
+  params          WeekNormParam                        @relation(fields: [weekId, specId], references: [weekId, specId], onDelete: Cascade)
+
+  @@id([weekId, specId, tf])
+  @@map("week_features")
+}
+
+// ==========================================
+// 10. WEEK LEVEL EVENTS
+// ==========================================
+model WeekLevelEvent {
+  weekId        BigInt                               @map("week_id")
+  specId        Int                                  @map("spec_id")
+
+  tf            String(storage: varchar, length: 10)
+
+  direction     String(storage: varchar, length: 10)
+  levelMultiple Decimal(precision: 8, scale: 4)      @map("level_multiple")
+
+  firstTouchTs  DateTime(precision: 6)?              @map("first_touch_ts")
+  lastTouchTs   DateTime(precision: 6)?              @map("last_touch_ts")
+
+  touchCount    Int                                  @default(0) @map("touch_count")
+
+  params        WeekNormParam                        @relation(fields: [weekId, specId], references: [weekId, specId], onDelete: Cascade)
+
+  @@id([weekId, specId, tf, direction, levelMultiple])
+  @@map("week_level_events")
+}
+
+// ==========================================
+// 11. LABELS
+// ==========================================
+model Label {
+  id        BigInt                 @id @default(autoincrement())
+
+  weekId    BigInt                 @map("week_id")
+  specId    Int?                   @map("spec_id")
+
+  tf        String?
+  name      String
+  notes     String?
+
+  createdAt DateTime(precision: 6) @default(now()) @map("created_at")
+
+  week      Week                   @relation(fields: [weekId], references: [id], onDelete: Cascade)
+
+  spec      NormSpec?              @relation(fields: [specId], references: [id], onDelete: SetNull)
+
+  @@index([weekId, specId])
+  @@map("labels")
+}
+
+// ==========================================
+// 12. WEEKLY IMPORT TRACKING
+// ==========================================
+model WeeklyImport {
+  id              BigInt    @id @default(autoincrement())
+
+  assetId         Int       @map("asset_id")
+  weekFrom        Date      @map("week_from")
+
+  status          String    @default("PROCESSING")
+
+  receivedAt      DateTime  @default(now()) @map("received_at")
+  completedAt     DateTime? @map("completed_at")
+
+  timeframeCounts Jsonb?    @map("timeframe_counts")
+  errors          Jsonb?
+
+  asset           Asset     @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  week            Week      @relation("WeeklyImport", fields: [assetId, weekFrom], references: [assetId, weekFrom], onDelete: Restrict)
+
+  @@unique([assetId, weekFrom])
+  @@map("weekly_imports")
 }

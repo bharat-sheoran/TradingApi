@@ -1,0 +1,2735 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.assets",
+    "label": "Create table \"assets\"",
+    "summary": "Creates table \"assets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "assets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"assets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"assets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"assets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"assets\"",
+        "sql": "CREATE TABLE \"public\".\"assets\" (\n  \"exchange\" text DEFAULT 'NSE' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"symbol\" text NOT NULL,\n  \"timezone\" text DEFAULT 'Asia/Kolkata' NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"assets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"assets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"assets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.atr_values",
+    "label": "Create table \"atr_values\"",
+    "summary": "Creates table \"atr_values\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "atr_values"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"atr_values\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"atr_values\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"atr_values\"",
+        "sql": "CREATE TABLE \"public\".\"atr_values\" (\n  \"asset_id\" int4 NOT NULL,\n  \"method\" character varying(30) NOT NULL,\n  \"period\" int2 NOT NULL,\n  \"tf\" character varying(10) NOT NULL,\n  \"ts\" timestamptz(6) NOT NULL,\n  \"value\" numeric(14,6) NOT NULL,\n  PRIMARY KEY (\"asset_id\", \"tf\", \"period\", \"method\", \"ts\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"atr_values\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"atr_values\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.bars",
+    "label": "Create table \"bars\"",
+    "summary": "Creates table \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"bars\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"bars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"bars\"",
+        "sql": "CREATE TABLE \"public\".\"bars\" (\n  \"asset_id\" int4 NOT NULL,\n  \"buy_volume\" numeric(20,4),\n  \"c\" numeric(14,4) NOT NULL,\n  \"h\" numeric(14,4) NOT NULL,\n  \"l\" numeric(14,4) NOT NULL,\n  \"o\" numeric(14,4) NOT NULL,\n  \"session_date\" date NOT NULL,\n  \"tf\" character varying(10) NOT NULL,\n  \"ts\" timestamptz(6) NOT NULL,\n  \"v\" int8,\n  PRIMARY KEY (\"asset_id\", \"tf\", \"ts\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"bars\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"bars\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"bars\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.labels",
+    "label": "Create table \"labels\"",
+    "summary": "Creates table \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"labels\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"labels\"",
+        "sql": "CREATE TABLE \"public\".\"labels\" (\n  \"created_at\" timestamptz(6) DEFAULT (now()) NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"name\" text NOT NULL,\n  \"notes\" text,\n  \"spec_id\" int4,\n  \"tf\" text,\n  \"week_id\" int8 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"labels\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"labels\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"labels\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.norm_points",
+    "label": "Create table \"norm_points\"",
+    "summary": "Creates table \"norm_points\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "norm_points"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"norm_points\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"norm_points\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"norm_points\"",
+        "sql": "CREATE TABLE \"public\".\"norm_points\" (\n  \"buy_volume\" numeric(20,4),\n  \"c\" numeric(14,8) NOT NULL,\n  \"h\" numeric(14,8) NOT NULL,\n  \"idx\" int4 NOT NULL,\n  \"l\" numeric(14,8) NOT NULL,\n  \"o\" numeric(14,8) NOT NULL,\n  \"session_date\" date NOT NULL,\n  \"session_no\" int4 NOT NULL,\n  \"spec_id\" int4 NOT NULL,\n  \"tf\" character varying(10) NOT NULL,\n  \"tm\" int4 NOT NULL,\n  \"ts\" timestamptz(6) NOT NULL,\n  \"v\" int8,\n  \"week_id\" int8 NOT NULL,\n  PRIMARY KEY (\"week_id\", \"spec_id\", \"tf\", \"idx\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"norm_points\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"norm_points\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.norm_specs",
+    "label": "Create table \"norm_specs\"",
+    "summary": "Creates table \"norm_specs\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "norm_specs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"norm_specs\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"norm_specs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"norm_specs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"norm_specs\"",
+        "sql": "CREATE TABLE \"public\".\"norm_specs\" (\n  \"anchor_rule\" text DEFAULT 'PREV_WEEK_LAST_SESSION_CLOSE' NOT NULL,\n  \"atr_aggregation\" text DEFAULT 'AVG_PREVIOUS_WEEK' NOT NULL,\n  \"atr_method\" text NOT NULL,\n  \"atr_period\" int2 NOT NULL,\n  \"atr_tf\" text DEFAULT '1D' NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"level_multiples\" numeric[] NOT NULL,\n  \"name\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"norm_specs_level_multiples_elem_not_null_799c2bb1\" CHECK (array_position(\"level_multiples\", NULL) IS NULL)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"norm_specs\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"norm_specs\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"norm_specs\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.trading_sessions",
+    "label": "Create table \"trading_sessions\"",
+    "summary": "Creates table \"trading_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"trading_sessions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"trading_sessions\"",
+        "sql": "CREATE TABLE \"public\".\"trading_sessions\" (\n  \"asset_id\" int4 NOT NULL,\n  \"session_close\" timestamptz(6) NOT NULL,\n  \"session_date\" date NOT NULL,\n  \"session_open\" timestamptz(6) NOT NULL,\n  \"session_type\" text DEFAULT 'REGULAR' NOT NULL,\n  PRIMARY KEY (\"asset_id\", \"session_date\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"trading_sessions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"trading_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.week_features",
+    "label": "Create table \"week_features\"",
+    "summary": "Creates table \"week_features\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "week_features"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"week_features\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_features\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"week_features\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"week_features\"",
+        "sql": "CREATE TABLE \"public\".\"week_features\" (\n  \"close_return\" numeric(14,8),\n  \"high_session_date\" date,\n  \"high_ts\" timestamptz(6),\n  \"low_session_date\" date,\n  \"low_ts\" timestamptz(6),\n  \"max_down\" numeric(14,8),\n  \"max_up\" numeric(14,8),\n  \"monday_dir\" int2,\n  \"spec_id\" int4 NOT NULL,\n  \"tf\" character varying(10) NOT NULL,\n  \"week_id\" int8 NOT NULL,\n  PRIMARY KEY (\"week_id\", \"spec_id\", \"tf\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"week_features\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"week_features\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"week_features\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.week_level_events",
+    "label": "Create table \"week_level_events\"",
+    "summary": "Creates table \"week_level_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "week_level_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"week_level_events\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_level_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"week_level_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"week_level_events\"",
+        "sql": "CREATE TABLE \"public\".\"week_level_events\" (\n  \"direction\" character varying(10) NOT NULL,\n  \"first_touch_ts\" timestamptz(6),\n  \"last_touch_ts\" timestamptz(6),\n  \"level_multiple\" numeric(8,4) NOT NULL,\n  \"spec_id\" int4 NOT NULL,\n  \"tf\" character varying(10) NOT NULL,\n  \"touch_count\" int4 DEFAULT 0 NOT NULL,\n  \"week_id\" int8 NOT NULL,\n  PRIMARY KEY (\"week_id\", \"spec_id\", \"tf\", \"direction\", \"level_multiple\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"week_level_events\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"week_level_events\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"week_level_events\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.week_norm_params",
+    "label": "Create table \"week_norm_params\"",
+    "summary": "Creates table \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"week_norm_params\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"week_norm_params\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"week_norm_params\"",
+        "sql": "CREATE TABLE \"public\".\"week_norm_params\" (\n  \"atr_expected_count\" int2 NOT NULL,\n  \"atr_observation_count\" int2 NOT NULL,\n  \"atr_source_week_id\" int8 NOT NULL,\n  \"atr_value\" numeric(14,6) NOT NULL,\n  \"prev_high_norm\" numeric(14,8) NOT NULL,\n  \"prev_low_norm\" numeric(14,8) NOT NULL,\n  \"prev_mid_norm\" numeric(14,8) NOT NULL,\n  \"spec_id\" int4 NOT NULL,\n  \"week_id\" int8 NOT NULL,\n  PRIMARY KEY (\"week_id\", \"spec_id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"week_norm_params\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"week_norm_params\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.weekly_imports",
+    "label": "Create table \"weekly_imports\"",
+    "summary": "Creates table \"weekly_imports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "weekly_imports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"weekly_imports\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weekly_imports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"weekly_imports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"weekly_imports\"",
+        "sql": "CREATE TABLE \"public\".\"weekly_imports\" (\n  \"asset_id\" int4 NOT NULL,\n  \"completed_at\" timestamptz(3),\n  \"errors\" jsonb,\n  \"id\" BIGSERIAL NOT NULL,\n  \"received_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"status\" text DEFAULT 'PROCESSING' NOT NULL,\n  \"timeframe_counts\" jsonb,\n  \"week_from\" date NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"weekly_imports\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"weekly_imports\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"weekly_imports\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.weeks",
+    "label": "Create table \"weeks\"",
+    "summary": "Creates table \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"weeks\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weeks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"weeks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"weeks\"",
+        "sql": "CREATE TABLE \"public\".\"weeks\" (\n  \"anchor_date\" date,\n  \"anchor_price\" numeric(14,4),\n  \"asset_id\" int4 NOT NULL,\n  \"first_session_date\" date NOT NULL,\n  \"id\" BIGSERIAL NOT NULL,\n  \"is_complete\" bool DEFAULT false NOT NULL,\n  \"is_shortened\" bool DEFAULT false NOT NULL,\n  \"last_session_date\" date NOT NULL,\n  \"metadata\" jsonb,\n  \"prev_week_high\" numeric(14,4),\n  \"prev_week_low\" numeric(14,4),\n  \"prev_week_midpoint\" numeric(14,4),\n  \"prior_week_id\" int8,\n  \"trading_days\" int2 NOT NULL,\n  \"week_from\" date NOT NULL,\n  \"week_to\" date NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"weeks\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"weeks\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"weeks\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.assets.assets_symbol_key",
+    "label": "Add unique constraint on \"assets\" (symbol)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "assets_symbol_key",
+        "table": "assets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"assets_symbol_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "assets_symbol_key",
+          "public",
+          "\"public\".\"assets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"assets_symbol_key\" on \"assets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"assets_symbol_key\"",
+        "sql": "ALTER TABLE \"public\".\"assets\" ADD CONSTRAINT \"assets_symbol_key\" UNIQUE (\"symbol\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"assets_symbol_key\" exists on (symbol)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "assets_symbol_key",
+          "public",
+          "\"public\".\"assets\"",
+          "u",
+          "[\"symbol\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.norm_points.norm_points_week_id_spec_id_tf_ts_key",
+    "label": "Add unique constraint on \"norm_points\" (week_id, spec_id, tf, ts)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "norm_points_week_id_spec_id_tf_ts_key",
+        "table": "norm_points"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"norm_points_week_id_spec_id_tf_ts_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "norm_points_week_id_spec_id_tf_ts_key",
+          "public",
+          "\"public\".\"norm_points\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"norm_points_week_id_spec_id_tf_ts_key\" on \"norm_points\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"norm_points_week_id_spec_id_tf_ts_key\"",
+        "sql": "ALTER TABLE \"public\".\"norm_points\" ADD CONSTRAINT \"norm_points_week_id_spec_id_tf_ts_key\" UNIQUE (\"week_id\", \"spec_id\", \"tf\", \"ts\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"norm_points_week_id_spec_id_tf_ts_key\" exists on (week_id, spec_id, tf, ts)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "norm_points_week_id_spec_id_tf_ts_key",
+          "public",
+          "\"public\".\"norm_points\"",
+          "u",
+          "[\"week_id\",\"spec_id\",\"tf\",\"ts\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.norm_specs.norm_specs_name_key",
+    "label": "Add unique constraint on \"norm_specs\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "norm_specs_name_key",
+        "table": "norm_specs"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"norm_specs_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "norm_specs_name_key",
+          "public",
+          "\"public\".\"norm_specs\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"norm_specs_name_key\" on \"norm_specs\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"norm_specs_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"norm_specs\" ADD CONSTRAINT \"norm_specs_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"norm_specs_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "norm_specs_name_key",
+          "public",
+          "\"public\".\"norm_specs\"",
+          "u",
+          "[\"name\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.weekly_imports.weekly_imports_asset_id_week_from_key",
+    "label": "Add unique constraint on \"weekly_imports\" (asset_id, week_from)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "weekly_imports_asset_id_week_from_key",
+        "table": "weekly_imports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"weekly_imports_asset_id_week_from_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_week_from_key",
+          "public",
+          "\"public\".\"weekly_imports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"weekly_imports_asset_id_week_from_key\" on \"weekly_imports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"weekly_imports_asset_id_week_from_key\"",
+        "sql": "ALTER TABLE \"public\".\"weekly_imports\" ADD CONSTRAINT \"weekly_imports_asset_id_week_from_key\" UNIQUE (\"asset_id\", \"week_from\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"weekly_imports_asset_id_week_from_key\" exists on (asset_id, week_from)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_week_from_key",
+          "public",
+          "\"public\".\"weekly_imports\"",
+          "u",
+          "[\"asset_id\",\"week_from\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.weeks.weeks_asset_id_week_from_key",
+    "label": "Add unique constraint on \"weeks\" (asset_id, week_from)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "weeks_asset_id_week_from_key",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"weeks_asset_id_week_from_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weeks_asset_id_week_from_key",
+          "public",
+          "\"public\".\"weeks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"weeks_asset_id_week_from_key\" on \"weeks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"weeks_asset_id_week_from_key\"",
+        "sql": "ALTER TABLE \"public\".\"weeks\" ADD CONSTRAINT \"weeks_asset_id_week_from_key\" UNIQUE (\"asset_id\", \"week_from\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"weeks_asset_id_week_from_key\" exists on (asset_id, week_from)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "weeks_asset_id_week_from_key",
+          "public",
+          "\"public\".\"weeks\"",
+          "u",
+          "[\"asset_id\",\"week_from\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.weeks.weeks_asset_id_id_key",
+    "label": "Add unique constraint on \"weeks\" (asset_id, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "weeks_asset_id_id_key",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"weeks_asset_id_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weeks_asset_id_id_key",
+          "public",
+          "\"public\".\"weeks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"weeks_asset_id_id_key\" on \"weeks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"weeks_asset_id_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"weeks\" ADD CONSTRAINT \"weeks_asset_id_id_key\" UNIQUE (\"asset_id\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"weeks_asset_id_id_key\" exists on (asset_id, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "weeks_asset_id_id_key",
+          "public",
+          "\"public\".\"weeks\"",
+          "u",
+          "[\"asset_id\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.atr_values.atr_values_asset_id_tf_period_method_idx_c37ca6d7",
+    "label": "Create index \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\" on \"atr_values\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "atr_values_asset_id_tf_period_method_idx_c37ca6d7",
+        "table": "atr_values"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values_asset_id_tf_period_method_idx_c37ca6d7\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\"",
+        "sql": "CREATE INDEX \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\" ON \"public\".\"atr_values\" (\"asset_id\", \"tf\", \"period\", \"method\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"atr_values_asset_id_tf_period_method_idx_c37ca6d7\" exists on \"atr_values\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values_asset_id_tf_period_method_idx_c37ca6d7\"",
+          "i",
+          "I",
+          "\"public\".\"atr_values\"",
+          "btree",
+          "[\"asset_id\",\"tf\",\"period\",\"method\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.atr_values.atr_values_asset_id_tf_ts_idx_7d2dedd1",
+    "label": "Create index \"atr_values_asset_id_tf_ts_idx_7d2dedd1\" on \"atr_values\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "atr_values_asset_id_tf_ts_idx_7d2dedd1",
+        "table": "atr_values"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"atr_values_asset_id_tf_ts_idx_7d2dedd1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values_asset_id_tf_ts_idx_7d2dedd1\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"atr_values_asset_id_tf_ts_idx_7d2dedd1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"atr_values_asset_id_tf_ts_idx_7d2dedd1\"",
+        "sql": "CREATE INDEX \"atr_values_asset_id_tf_ts_idx_7d2dedd1\" ON \"public\".\"atr_values\" (\"asset_id\", \"tf\", \"ts\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"atr_values_asset_id_tf_ts_idx_7d2dedd1\" exists on \"atr_values\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"atr_values_asset_id_tf_ts_idx_7d2dedd1\"",
+          "i",
+          "I",
+          "\"public\".\"atr_values\"",
+          "btree",
+          "[\"asset_id\",\"tf\",\"ts\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bars.bars_asset_id_idx_0cb19679",
+    "label": "Create index \"bars_asset_id_idx_0cb19679\" on \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bars_asset_id_idx_0cb19679",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bars_asset_id_idx_0cb19679\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bars_asset_id_idx_0cb19679\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bars_asset_id_idx_0cb19679\"",
+        "sql": "CREATE INDEX \"bars_asset_id_idx_0cb19679\" ON \"public\".\"bars\" (\"asset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bars_asset_id_idx_0cb19679\" exists on \"bars\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_idx_0cb19679\"",
+          "i",
+          "I",
+          "\"public\".\"bars\"",
+          "btree",
+          "[\"asset_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bars.bars_asset_id_session_date_idx_fc9d87d8",
+    "label": "Create index \"bars_asset_id_session_date_idx_fc9d87d8\" on \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bars_asset_id_session_date_idx_fc9d87d8",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bars_asset_id_session_date_idx_fc9d87d8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_session_date_idx_fc9d87d8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bars_asset_id_session_date_idx_fc9d87d8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bars_asset_id_session_date_idx_fc9d87d8\"",
+        "sql": "CREATE INDEX \"bars_asset_id_session_date_idx_fc9d87d8\" ON \"public\".\"bars\" (\"asset_id\", \"session_date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bars_asset_id_session_date_idx_fc9d87d8\" exists on \"bars\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_session_date_idx_fc9d87d8\"",
+          "i",
+          "I",
+          "\"public\".\"bars\"",
+          "btree",
+          "[\"asset_id\",\"session_date\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.bars.bars_asset_id_tf_session_date_ts_idx_2f0f009d",
+    "label": "Create index \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\" on \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bars_asset_id_tf_session_date_ts_idx_2f0f009d",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_tf_session_date_ts_idx_2f0f009d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\"",
+        "sql": "CREATE INDEX \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\" ON \"public\".\"bars\" (\"asset_id\", \"tf\", \"session_date\", \"ts\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bars_asset_id_tf_session_date_ts_idx_2f0f009d\" exists on \"bars\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_tf_session_date_ts_idx_2f0f009d\"",
+          "i",
+          "I",
+          "\"public\".\"bars\"",
+          "btree",
+          "[\"asset_id\",\"tf\",\"session_date\",\"ts\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.labels.labels_spec_id_idx_485fe2af",
+    "label": "Create index \"labels_spec_id_idx_485fe2af\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "labels_spec_id_idx_485fe2af",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"labels_spec_id_idx_485fe2af\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels_spec_id_idx_485fe2af\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"labels_spec_id_idx_485fe2af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"labels_spec_id_idx_485fe2af\"",
+        "sql": "CREATE INDEX \"labels_spec_id_idx_485fe2af\" ON \"public\".\"labels\" (\"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"labels_spec_id_idx_485fe2af\" exists on \"labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"labels_spec_id_idx_485fe2af\"",
+          "i",
+          "I",
+          "\"public\".\"labels\"",
+          "btree",
+          "[\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.labels.labels_week_id_idx_29dcecdb",
+    "label": "Create index \"labels_week_id_idx_29dcecdb\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "labels_week_id_idx_29dcecdb",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"labels_week_id_idx_29dcecdb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels_week_id_idx_29dcecdb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"labels_week_id_idx_29dcecdb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"labels_week_id_idx_29dcecdb\"",
+        "sql": "CREATE INDEX \"labels_week_id_idx_29dcecdb\" ON \"public\".\"labels\" (\"week_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"labels_week_id_idx_29dcecdb\" exists on \"labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"labels_week_id_idx_29dcecdb\"",
+          "i",
+          "I",
+          "\"public\".\"labels\"",
+          "btree",
+          "[\"week_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.labels.labels_week_id_spec_id_idx_7f64d536",
+    "label": "Create index \"labels_week_id_spec_id_idx_7f64d536\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "labels_week_id_spec_id_idx_7f64d536",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"labels_week_id_spec_id_idx_7f64d536\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels_week_id_spec_id_idx_7f64d536\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"labels_week_id_spec_id_idx_7f64d536\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"labels_week_id_spec_id_idx_7f64d536\"",
+        "sql": "CREATE INDEX \"labels_week_id_spec_id_idx_7f64d536\" ON \"public\".\"labels\" (\"week_id\", \"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"labels_week_id_spec_id_idx_7f64d536\" exists on \"labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"labels_week_id_spec_id_idx_7f64d536\"",
+          "i",
+          "I",
+          "\"public\".\"labels\"",
+          "btree",
+          "[\"week_id\",\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.norm_points.norm_points_week_id_spec_id_idx_7f64d536",
+    "label": "Create index \"norm_points_week_id_spec_id_idx_7f64d536\" on \"norm_points\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "norm_points_week_id_spec_id_idx_7f64d536",
+        "table": "norm_points"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"norm_points_week_id_spec_id_idx_7f64d536\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points_week_id_spec_id_idx_7f64d536\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"norm_points_week_id_spec_id_idx_7f64d536\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"norm_points_week_id_spec_id_idx_7f64d536\"",
+        "sql": "CREATE INDEX \"norm_points_week_id_spec_id_idx_7f64d536\" ON \"public\".\"norm_points\" (\"week_id\", \"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"norm_points_week_id_spec_id_idx_7f64d536\" exists on \"norm_points\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points_week_id_spec_id_idx_7f64d536\"",
+          "i",
+          "I",
+          "\"public\".\"norm_points\"",
+          "btree",
+          "[\"week_id\",\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.norm_points.norm_points_week_id_spec_id_tf_tm_idx_11024b87",
+    "label": "Create index \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\" on \"norm_points\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "norm_points_week_id_spec_id_tf_tm_idx_11024b87",
+        "table": "norm_points"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points_week_id_spec_id_tf_tm_idx_11024b87\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\"",
+        "sql": "CREATE INDEX \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\" ON \"public\".\"norm_points\" (\"week_id\", \"spec_id\", \"tf\", \"tm\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"norm_points_week_id_spec_id_tf_tm_idx_11024b87\" exists on \"norm_points\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"norm_points_week_id_spec_id_tf_tm_idx_11024b87\"",
+          "i",
+          "I",
+          "\"public\".\"norm_points\"",
+          "btree",
+          "[\"week_id\",\"spec_id\",\"tf\",\"tm\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.trading_sessions.trading_sessions_asset_id_idx_0cb19679",
+    "label": "Create index \"trading_sessions_asset_id_idx_0cb19679\" on \"trading_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "trading_sessions_asset_id_idx_0cb19679",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"trading_sessions_asset_id_idx_0cb19679\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"trading_sessions_asset_id_idx_0cb19679\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"trading_sessions_asset_id_idx_0cb19679\"",
+        "sql": "CREATE INDEX \"trading_sessions_asset_id_idx_0cb19679\" ON \"public\".\"trading_sessions\" (\"asset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"trading_sessions_asset_id_idx_0cb19679\" exists on \"trading_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_asset_id_idx_0cb19679\"",
+          "i",
+          "I",
+          "\"public\".\"trading_sessions\"",
+          "btree",
+          "[\"asset_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.trading_sessions.trading_sessions_session_date_idx_0ee8b10f",
+    "label": "Create index \"trading_sessions_session_date_idx_0ee8b10f\" on \"trading_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "trading_sessions_session_date_idx_0ee8b10f",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"trading_sessions_session_date_idx_0ee8b10f\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_session_date_idx_0ee8b10f\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"trading_sessions_session_date_idx_0ee8b10f\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"trading_sessions_session_date_idx_0ee8b10f\"",
+        "sql": "CREATE INDEX \"trading_sessions_session_date_idx_0ee8b10f\" ON \"public\".\"trading_sessions\" (\"session_date\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"trading_sessions_session_date_idx_0ee8b10f\" exists on \"trading_sessions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_session_date_idx_0ee8b10f\"",
+          "i",
+          "I",
+          "\"public\".\"trading_sessions\"",
+          "btree",
+          "[\"session_date\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.week_features.week_features_week_id_spec_id_idx_7f64d536",
+    "label": "Create index \"week_features_week_id_spec_id_idx_7f64d536\" on \"week_features\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "week_features_week_id_spec_id_idx_7f64d536",
+        "table": "week_features"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"week_features_week_id_spec_id_idx_7f64d536\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_features_week_id_spec_id_idx_7f64d536\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"week_features_week_id_spec_id_idx_7f64d536\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"week_features_week_id_spec_id_idx_7f64d536\"",
+        "sql": "CREATE INDEX \"week_features_week_id_spec_id_idx_7f64d536\" ON \"public\".\"week_features\" (\"week_id\", \"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"week_features_week_id_spec_id_idx_7f64d536\" exists on \"week_features\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"week_features_week_id_spec_id_idx_7f64d536\"",
+          "i",
+          "I",
+          "\"public\".\"week_features\"",
+          "btree",
+          "[\"week_id\",\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.week_level_events.week_level_events_week_id_spec_id_idx_7f64d536",
+    "label": "Create index \"week_level_events_week_id_spec_id_idx_7f64d536\" on \"week_level_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "week_level_events_week_id_spec_id_idx_7f64d536",
+        "table": "week_level_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"week_level_events_week_id_spec_id_idx_7f64d536\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_level_events_week_id_spec_id_idx_7f64d536\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"week_level_events_week_id_spec_id_idx_7f64d536\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"week_level_events_week_id_spec_id_idx_7f64d536\"",
+        "sql": "CREATE INDEX \"week_level_events_week_id_spec_id_idx_7f64d536\" ON \"public\".\"week_level_events\" (\"week_id\", \"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"week_level_events_week_id_spec_id_idx_7f64d536\" exists on \"week_level_events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"week_level_events_week_id_spec_id_idx_7f64d536\"",
+          "i",
+          "I",
+          "\"public\".\"week_level_events\"",
+          "btree",
+          "[\"week_id\",\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.week_norm_params.week_norm_params_atr_source_week_id_idx_8764015b",
+    "label": "Create index \"week_norm_params_atr_source_week_id_idx_8764015b\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "week_norm_params_atr_source_week_id_idx_8764015b",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"week_norm_params_atr_source_week_id_idx_8764015b\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_atr_source_week_id_idx_8764015b\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"week_norm_params_atr_source_week_id_idx_8764015b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"week_norm_params_atr_source_week_id_idx_8764015b\"",
+        "sql": "CREATE INDEX \"week_norm_params_atr_source_week_id_idx_8764015b\" ON \"public\".\"week_norm_params\" (\"atr_source_week_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"week_norm_params_atr_source_week_id_idx_8764015b\" exists on \"week_norm_params\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_atr_source_week_id_idx_8764015b\"",
+          "i",
+          "I",
+          "\"public\".\"week_norm_params\"",
+          "btree",
+          "[\"atr_source_week_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.week_norm_params.week_norm_params_spec_id_idx_485fe2af",
+    "label": "Create index \"week_norm_params_spec_id_idx_485fe2af\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "week_norm_params_spec_id_idx_485fe2af",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"week_norm_params_spec_id_idx_485fe2af\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_spec_id_idx_485fe2af\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"week_norm_params_spec_id_idx_485fe2af\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"week_norm_params_spec_id_idx_485fe2af\"",
+        "sql": "CREATE INDEX \"week_norm_params_spec_id_idx_485fe2af\" ON \"public\".\"week_norm_params\" (\"spec_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"week_norm_params_spec_id_idx_485fe2af\" exists on \"week_norm_params\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_spec_id_idx_485fe2af\"",
+          "i",
+          "I",
+          "\"public\".\"week_norm_params\"",
+          "btree",
+          "[\"spec_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.week_norm_params.week_norm_params_week_id_idx_29dcecdb",
+    "label": "Create index \"week_norm_params_week_id_idx_29dcecdb\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "week_norm_params_week_id_idx_29dcecdb",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"week_norm_params_week_id_idx_29dcecdb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_week_id_idx_29dcecdb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"week_norm_params_week_id_idx_29dcecdb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"week_norm_params_week_id_idx_29dcecdb\"",
+        "sql": "CREATE INDEX \"week_norm_params_week_id_idx_29dcecdb\" ON \"public\".\"week_norm_params\" (\"week_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"week_norm_params_week_id_idx_29dcecdb\" exists on \"week_norm_params\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"week_norm_params_week_id_idx_29dcecdb\"",
+          "i",
+          "I",
+          "\"public\".\"week_norm_params\"",
+          "btree",
+          "[\"week_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.weekly_imports.weekly_imports_asset_id_idx_0cb19679",
+    "label": "Create index \"weekly_imports_asset_id_idx_0cb19679\" on \"weekly_imports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "weekly_imports_asset_id_idx_0cb19679",
+        "table": "weekly_imports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"weekly_imports_asset_id_idx_0cb19679\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weekly_imports_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"weekly_imports_asset_id_idx_0cb19679\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"weekly_imports_asset_id_idx_0cb19679\"",
+        "sql": "CREATE INDEX \"weekly_imports_asset_id_idx_0cb19679\" ON \"public\".\"weekly_imports\" (\"asset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"weekly_imports_asset_id_idx_0cb19679\" exists on \"weekly_imports\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"weekly_imports_asset_id_idx_0cb19679\"",
+          "i",
+          "I",
+          "\"public\".\"weekly_imports\"",
+          "btree",
+          "[\"asset_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.weeks.weeks_asset_id_idx_0cb19679",
+    "label": "Create index \"weeks_asset_id_idx_0cb19679\" on \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "weeks_asset_id_idx_0cb19679",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"weeks_asset_id_idx_0cb19679\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"weeks_asset_id_idx_0cb19679\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"weeks_asset_id_idx_0cb19679\"",
+        "sql": "CREATE INDEX \"weeks_asset_id_idx_0cb19679\" ON \"public\".\"weeks\" (\"asset_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"weeks_asset_id_idx_0cb19679\" exists on \"weeks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_idx_0cb19679\"",
+          "i",
+          "I",
+          "\"public\".\"weeks\"",
+          "btree",
+          "[\"asset_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.weeks.weeks_asset_id_prior_week_id_idx_ef6234c3",
+    "label": "Create index \"weeks_asset_id_prior_week_id_idx_ef6234c3\" on \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "weeks_asset_id_prior_week_id_idx_ef6234c3",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"weeks_asset_id_prior_week_id_idx_ef6234c3\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_prior_week_id_idx_ef6234c3\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"weeks_asset_id_prior_week_id_idx_ef6234c3\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"weeks_asset_id_prior_week_id_idx_ef6234c3\"",
+        "sql": "CREATE INDEX \"weeks_asset_id_prior_week_id_idx_ef6234c3\" ON \"public\".\"weeks\" (\"asset_id\", \"prior_week_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"weeks_asset_id_prior_week_id_idx_ef6234c3\" exists on \"weeks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_prior_week_id_idx_ef6234c3\"",
+          "i",
+          "I",
+          "\"public\".\"weeks\"",
+          "btree",
+          "[\"asset_id\",\"prior_week_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.weeks.weeks_asset_id_week_from_week_to_idx_9005a9ab",
+    "label": "Create index \"weeks_asset_id_week_from_week_to_idx_9005a9ab\" on \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "weeks_asset_id_week_from_week_to_idx_9005a9ab",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"weeks_asset_id_week_from_week_to_idx_9005a9ab\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_week_from_week_to_idx_9005a9ab\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"weeks_asset_id_week_from_week_to_idx_9005a9ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"weeks_asset_id_week_from_week_to_idx_9005a9ab\"",
+        "sql": "CREATE INDEX \"weeks_asset_id_week_from_week_to_idx_9005a9ab\" ON \"public\".\"weeks\" (\"asset_id\", \"week_from\", \"week_to\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"weeks_asset_id_week_from_week_to_idx_9005a9ab\" exists on \"weeks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"weeks_asset_id_week_from_week_to_idx_9005a9ab\"",
+          "i",
+          "I",
+          "\"public\".\"weeks\"",
+          "btree",
+          "[\"asset_id\",\"week_from\",\"week_to\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.atr_values.atr_values_asset_id_tf_ts_fkey",
+    "label": "Add foreign key \"atr_values_asset_id_tf_ts_fkey\" on \"atr_values\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "atr_values_asset_id_tf_ts_fkey",
+        "table": "atr_values"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"atr_values_asset_id_tf_ts_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "atr_values_asset_id_tf_ts_fkey",
+          "public",
+          "\"public\".\"atr_values\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"atr_values_asset_id_tf_ts_fkey\" on \"atr_values\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"atr_values_asset_id_tf_ts_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"atr_values\"\nADD CONSTRAINT \"atr_values_asset_id_tf_ts_fkey\"\nFOREIGN KEY (\"asset_id\", \"tf\", \"ts\")\nREFERENCES \"public\".\"bars\" (\"asset_id\", \"tf\", \"ts\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"atr_values_asset_id_tf_ts_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "atr_values_asset_id_tf_ts_fkey",
+          "public",
+          "\"public\".\"atr_values\"",
+          "f",
+          "[\"asset_id\",\"tf\",\"ts\"]",
+          "\"public\".\"bars\"",
+          "[\"asset_id\",\"tf\",\"ts\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bars.bars_asset_id_fkey",
+    "label": "Add foreign key \"bars_asset_id_fkey\" on \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bars_asset_id_fkey",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bars_asset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bars_asset_id_fkey",
+          "public",
+          "\"public\".\"bars\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bars_asset_id_fkey\" on \"bars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bars_asset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bars\"\nADD CONSTRAINT \"bars_asset_id_fkey\"\nFOREIGN KEY (\"asset_id\")\nREFERENCES \"public\".\"assets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bars_asset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bars_asset_id_fkey",
+          "public",
+          "\"public\".\"bars\"",
+          "f",
+          "[\"asset_id\"]",
+          "\"public\".\"assets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.bars.bars_asset_id_session_date_fkey",
+    "label": "Add foreign key \"bars_asset_id_session_date_fkey\" on \"bars\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bars_asset_id_session_date_fkey",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"bars_asset_id_session_date_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bars_asset_id_session_date_fkey",
+          "public",
+          "\"public\".\"bars\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"bars_asset_id_session_date_fkey\" on \"bars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"bars_asset_id_session_date_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bars\"\nADD CONSTRAINT \"bars_asset_id_session_date_fkey\"\nFOREIGN KEY (\"asset_id\", \"session_date\")\nREFERENCES \"public\".\"trading_sessions\" (\"asset_id\", \"session_date\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"bars_asset_id_session_date_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "bars_asset_id_session_date_fkey",
+          "public",
+          "\"public\".\"bars\"",
+          "f",
+          "[\"asset_id\",\"session_date\"]",
+          "\"public\".\"trading_sessions\"",
+          "[\"asset_id\",\"session_date\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.labels.labels_week_id_fkey",
+    "label": "Add foreign key \"labels_week_id_fkey\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "labels_week_id_fkey",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"labels_week_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_week_id_fkey",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"labels_week_id_fkey\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"labels_week_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"labels\"\nADD CONSTRAINT \"labels_week_id_fkey\"\nFOREIGN KEY (\"week_id\")\nREFERENCES \"public\".\"weeks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"labels_week_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "labels_week_id_fkey",
+          "public",
+          "\"public\".\"labels\"",
+          "f",
+          "[\"week_id\"]",
+          "\"public\".\"weeks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.labels.labels_spec_id_fkey",
+    "label": "Add foreign key \"labels_spec_id_fkey\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "labels_spec_id_fkey",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"labels_spec_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_spec_id_fkey",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"labels_spec_id_fkey\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"labels_spec_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"labels\"\nADD CONSTRAINT \"labels_spec_id_fkey\"\nFOREIGN KEY (\"spec_id\")\nREFERENCES \"public\".\"norm_specs\" (\"id\")\nON DELETE SET NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"labels_spec_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "labels_spec_id_fkey",
+          "public",
+          "\"public\".\"labels\"",
+          "f",
+          "[\"spec_id\"]",
+          "\"public\".\"norm_specs\"",
+          "[\"id\"]",
+          "n",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.norm_points.norm_points_week_id_spec_id_fkey",
+    "label": "Add foreign key \"norm_points_week_id_spec_id_fkey\" on \"norm_points\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "norm_points_week_id_spec_id_fkey",
+        "table": "norm_points"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"norm_points_week_id_spec_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "norm_points_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"norm_points\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"norm_points_week_id_spec_id_fkey\" on \"norm_points\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"norm_points_week_id_spec_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"norm_points\"\nADD CONSTRAINT \"norm_points_week_id_spec_id_fkey\"\nFOREIGN KEY (\"week_id\", \"spec_id\")\nREFERENCES \"public\".\"week_norm_params\" (\"week_id\", \"spec_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"norm_points_week_id_spec_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "norm_points_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"norm_points\"",
+          "f",
+          "[\"week_id\",\"spec_id\"]",
+          "\"public\".\"week_norm_params\"",
+          "[\"week_id\",\"spec_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.trading_sessions.trading_sessions_asset_id_fkey",
+    "label": "Add foreign key \"trading_sessions_asset_id_fkey\" on \"trading_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "trading_sessions_asset_id_fkey",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"trading_sessions_asset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_asset_id_fkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"trading_sessions_asset_id_fkey\" on \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"trading_sessions_asset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\"\nADD CONSTRAINT \"trading_sessions_asset_id_fkey\"\nFOREIGN KEY (\"asset_id\")\nREFERENCES \"public\".\"assets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"trading_sessions_asset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "trading_sessions_asset_id_fkey",
+          "public",
+          "\"public\".\"trading_sessions\"",
+          "f",
+          "[\"asset_id\"]",
+          "\"public\".\"assets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.week_features.week_features_week_id_spec_id_fkey",
+    "label": "Add foreign key \"week_features_week_id_spec_id_fkey\" on \"week_features\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "week_features_week_id_spec_id_fkey",
+        "table": "week_features"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"week_features_week_id_spec_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "week_features_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"week_features\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"week_features_week_id_spec_id_fkey\" on \"week_features\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"week_features_week_id_spec_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"week_features\"\nADD CONSTRAINT \"week_features_week_id_spec_id_fkey\"\nFOREIGN KEY (\"week_id\", \"spec_id\")\nREFERENCES \"public\".\"week_norm_params\" (\"week_id\", \"spec_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"week_features_week_id_spec_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "week_features_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"week_features\"",
+          "f",
+          "[\"week_id\",\"spec_id\"]",
+          "\"public\".\"week_norm_params\"",
+          "[\"week_id\",\"spec_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.week_level_events.week_level_events_week_id_spec_id_fkey",
+    "label": "Add foreign key \"week_level_events_week_id_spec_id_fkey\" on \"week_level_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "week_level_events_week_id_spec_id_fkey",
+        "table": "week_level_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"week_level_events_week_id_spec_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "week_level_events_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"week_level_events\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"week_level_events_week_id_spec_id_fkey\" on \"week_level_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"week_level_events_week_id_spec_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"week_level_events\"\nADD CONSTRAINT \"week_level_events_week_id_spec_id_fkey\"\nFOREIGN KEY (\"week_id\", \"spec_id\")\nREFERENCES \"public\".\"week_norm_params\" (\"week_id\", \"spec_id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"week_level_events_week_id_spec_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "week_level_events_week_id_spec_id_fkey",
+          "public",
+          "\"public\".\"week_level_events\"",
+          "f",
+          "[\"week_id\",\"spec_id\"]",
+          "\"public\".\"week_norm_params\"",
+          "[\"week_id\",\"spec_id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.week_norm_params.week_norm_params_week_id_fkey",
+    "label": "Add foreign key \"week_norm_params_week_id_fkey\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "week_norm_params_week_id_fkey",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"week_norm_params_week_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "week_norm_params_week_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"week_norm_params_week_id_fkey\" on \"week_norm_params\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"week_norm_params_week_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"week_norm_params\"\nADD CONSTRAINT \"week_norm_params_week_id_fkey\"\nFOREIGN KEY (\"week_id\")\nREFERENCES \"public\".\"weeks\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"week_norm_params_week_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "week_norm_params_week_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\"",
+          "f",
+          "[\"week_id\"]",
+          "\"public\".\"weeks\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.week_norm_params.week_norm_params_spec_id_fkey",
+    "label": "Add foreign key \"week_norm_params_spec_id_fkey\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "week_norm_params_spec_id_fkey",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"week_norm_params_spec_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "week_norm_params_spec_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"week_norm_params_spec_id_fkey\" on \"week_norm_params\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"week_norm_params_spec_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"week_norm_params\"\nADD CONSTRAINT \"week_norm_params_spec_id_fkey\"\nFOREIGN KEY (\"spec_id\")\nREFERENCES \"public\".\"norm_specs\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"week_norm_params_spec_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "week_norm_params_spec_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\"",
+          "f",
+          "[\"spec_id\"]",
+          "\"public\".\"norm_specs\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.week_norm_params.week_norm_params_atr_source_week_id_fkey",
+    "label": "Add foreign key \"week_norm_params_atr_source_week_id_fkey\" on \"week_norm_params\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "week_norm_params_atr_source_week_id_fkey",
+        "table": "week_norm_params"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"week_norm_params_atr_source_week_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "week_norm_params_atr_source_week_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"week_norm_params_atr_source_week_id_fkey\" on \"week_norm_params\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"week_norm_params_atr_source_week_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"week_norm_params\"\nADD CONSTRAINT \"week_norm_params_atr_source_week_id_fkey\"\nFOREIGN KEY (\"atr_source_week_id\")\nREFERENCES \"public\".\"weeks\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"week_norm_params_atr_source_week_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "week_norm_params_atr_source_week_id_fkey",
+          "public",
+          "\"public\".\"week_norm_params\"",
+          "f",
+          "[\"atr_source_week_id\"]",
+          "\"public\".\"weeks\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.weekly_imports.weekly_imports_asset_id_fkey",
+    "label": "Add foreign key \"weekly_imports_asset_id_fkey\" on \"weekly_imports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "weekly_imports_asset_id_fkey",
+        "table": "weekly_imports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"weekly_imports_asset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_fkey",
+          "public",
+          "\"public\".\"weekly_imports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"weekly_imports_asset_id_fkey\" on \"weekly_imports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"weekly_imports_asset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"weekly_imports\"\nADD CONSTRAINT \"weekly_imports_asset_id_fkey\"\nFOREIGN KEY (\"asset_id\")\nREFERENCES \"public\".\"assets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"weekly_imports_asset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_fkey",
+          "public",
+          "\"public\".\"weekly_imports\"",
+          "f",
+          "[\"asset_id\"]",
+          "\"public\".\"assets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.weekly_imports.weekly_imports_asset_id_week_from_fkey",
+    "label": "Add foreign key \"weekly_imports_asset_id_week_from_fkey\" on \"weekly_imports\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "weekly_imports_asset_id_week_from_fkey",
+        "table": "weekly_imports"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"weekly_imports_asset_id_week_from_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_week_from_fkey",
+          "public",
+          "\"public\".\"weekly_imports\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"weekly_imports_asset_id_week_from_fkey\" on \"weekly_imports\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"weekly_imports_asset_id_week_from_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"weekly_imports\"\nADD CONSTRAINT \"weekly_imports_asset_id_week_from_fkey\"\nFOREIGN KEY (\"asset_id\", \"week_from\")\nREFERENCES \"public\".\"weeks\" (\"asset_id\", \"week_from\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"weekly_imports_asset_id_week_from_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "weekly_imports_asset_id_week_from_fkey",
+          "public",
+          "\"public\".\"weekly_imports\"",
+          "f",
+          "[\"asset_id\",\"week_from\"]",
+          "\"public\".\"weeks\"",
+          "[\"asset_id\",\"week_from\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.weeks.weeks_asset_id_fkey",
+    "label": "Add foreign key \"weeks_asset_id_fkey\" on \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "weeks_asset_id_fkey",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"weeks_asset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weeks_asset_id_fkey",
+          "public",
+          "\"public\".\"weeks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"weeks_asset_id_fkey\" on \"weeks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"weeks_asset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"weeks\"\nADD CONSTRAINT \"weeks_asset_id_fkey\"\nFOREIGN KEY (\"asset_id\")\nREFERENCES \"public\".\"assets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"weeks_asset_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "weeks_asset_id_fkey",
+          "public",
+          "\"public\".\"weeks\"",
+          "f",
+          "[\"asset_id\"]",
+          "\"public\".\"assets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.weeks.weeks_asset_id_prior_week_id_fkey",
+    "label": "Add foreign key \"weeks_asset_id_prior_week_id_fkey\" on \"weeks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "weeks_asset_id_prior_week_id_fkey",
+        "table": "weeks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"weeks_asset_id_prior_week_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "weeks_asset_id_prior_week_id_fkey",
+          "public",
+          "\"public\".\"weeks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"weeks_asset_id_prior_week_id_fkey\" on \"weeks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"weeks_asset_id_prior_week_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"weeks\"\nADD CONSTRAINT \"weeks_asset_id_prior_week_id_fkey\"\nFOREIGN KEY (\"asset_id\", \"prior_week_id\")\nREFERENCES \"public\".\"weeks\" (\"asset_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"weeks_asset_id_prior_week_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "weeks_asset_id_prior_week_id_fkey",
+          "public",
+          "\"public\".\"weeks\"",
+          "f",
+          "[\"asset_id\",\"prior_week_id\"]",
+          "\"public\".\"weeks\"",
+          "[\"asset_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]
