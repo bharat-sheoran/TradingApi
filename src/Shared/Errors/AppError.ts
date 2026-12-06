@@ -1,6 +1,12 @@
 export class AppError extends Error {
-  constructor(message: string, public readonly statusCode = 400, public readonly code = 'BAD_REQUEST') {
+  constructor(
+    message: string,
+    public statusCode: number,
+    public code: string
+  ) {
     super(message);
     this.name = 'AppError';
+
+    Error.captureStackTrace(this, this.constructor);
   }
 }

@@ -2,8 +2,11 @@ import { z } from 'zod';
 
 const candle = z.object({
   timestamp: z.string().datetime({ offset: true }),
-  open: z.number().finite().positive(), high: z.number().finite().positive(),
-  low: z.number().finite().positive(), close: z.number().finite().positive(),
+  session_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  open: z.number().finite().positive(),
+  high: z.number().finite().positive(),
+  low: z.number().finite().positive(),
+  close: z.number().finite().positive(),
   volume: z.union([z.string(), z.number().int().nonnegative()]).nullable().optional(),
   buy_volume: z.number().finite().nonnegative().nullable().optional(),
   atr14: z.number().finite().positive().optional(),
@@ -14,19 +17,36 @@ const candle = z.object({
 });
 
 export const normalisationRequestSchema = z.object({
-  week: z.object({ week_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), week_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), is_complete: z.literal(true) }),
+  week: z.object({
+    week_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    week_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    is_complete: z.literal(true)
+  }),
   normalization: z.object({ spec_ids: z.array(z.number().int().positive()).min(1).max(20) }),
   timeframes: z.record(z.string().min(1).max(10), z.array(candle).min(1)),
-}).superRefine((body, ctx) => {
-  if (body.week.week_from > body.week.week_to) ctx.addIssue({ code: 'custom', path: ['week', 'week_to'], message: 'week_to must not precede week_from' });
-  if (new Set(body.normalization.spec_ids).size !== body.normalization.spec_ids.length) ctx.addIssue({ code: 'custom', path: ['normalization', 'spec_ids'], message: 'spec_ids must be unique' });
-  for (const [tf, rows] of Object.entries(body.timeframes)) {
-    const seen = new Set<string>();
-    for (const row of rows) {
-      const day = row.timestamp.slice(0, 10);
-      if (day < body.week.week_from || day > body.week.week_to) ctx.addIssue({ code: 'custom', path: ['timeframes', tf], message: `${row.timestamp} is outside the requested week` });
-      if (seen.has(row.timestamp)) ctx.addIssue({ code: 'custom', path: ['timeframes', tf], message: `Duplicate timestamp ${row.timestamp}` });
-      seen.add(row.timestamp);
+})
+  .superRefine((body, ctx) => {
+    if (body.week.week_from > body.week.week_to)
+      ctx.addIssue(
+        {
+          code: 'custom',
+          path: ['week', 'week_to'],
+          message: 'week_to must not precede week_from'
+        }
+      );
+
+    if (new Set(body.normalization.spec_ids).size !== body.normalization.spec_ids.length)
+      ctx.addIssue({ code: 'custom', path: ['normalization', 'spec_ids'], message: 'spec_ids must be unique' });
+
+    for (const [tf, rows] of Object.entries(body.timeframes)) {
+      const seen = new Set<string>();
+      for (const row of rows) {
+        const day = row.session_date;
+        if (day < body.week.week_from || day > body.week.week_to)
+          ctx.addIssue({ code: 'custom', path: ['timeframes', tf], message: `${row.timestamp} is outside the requested week` });
+
+        if (seen.has(row.timestamp)) ctx.addIssue({ code: 'custom', path: ['timeframes', tf], message: `Duplicate timestamp ${row.timestamp}` });
+        seen.add(row.timestamp);
+      }
     }
-  }
-});
+  });

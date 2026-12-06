@@ -10,7 +10,7 @@ export async function importWeekController(req: Request, res: Response, next: Ne
       .toUpperCase();
 
     if (!symbol)
-      throw new AppError('Asset symbol is required', 400);
+      throw new AppError('Asset symbol is required', 400, "BAD_REQUEST");
 
     const parsed = normalisationRequestSchema.safeParse(req.body);
 

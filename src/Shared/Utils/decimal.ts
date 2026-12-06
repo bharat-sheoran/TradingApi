@@ -6,6 +6,6 @@ export function decimalString(value: number, field: string, scale = 8): string {
 }
 
 export function mean(values: number[]): number {
-  if (!values.length) throw new AppError('Cannot average an empty collection', 422);
+  if (!values.length) throw new AppError('Cannot average an empty collection', 422, "BAD_REQUEST");
   return values.reduce((a, b) => a + b, 0) / values.length;
 }
