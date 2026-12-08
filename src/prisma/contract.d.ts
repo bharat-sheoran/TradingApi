@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a41c0dda0df97dbd2a7e16877b3269482a3c0e801dd7cc03aec07d2f0d03bc4b'>;
+  StorageHashBase<'cb0643d05aa9d0f1af05dec0a281f5e4a0728cb8d3821282c24e08136cf509ff'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -309,10 +309,9 @@ export namespace Models {
     symbol: FieldOutputTypes['public']['Asset']['symbol'];
     timezone: FieldOutputTypes['public']['Asset']['timezone'];
     bars: public_Bar[];
-    sessions: public_TradingSession[];
     weeklyImports: public_WeeklyImport[];
     weeks: public_Week[];
-    readonly [RelationKeys]?: 'bars' | 'sessions' | 'weeklyImports' | 'weeks';
+    readonly [RelationKeys]?: 'bars' | 'weeklyImports' | 'weeks';
   };
   export type public_AtrValue = {
     assetId: FieldOutputTypes['public']['AtrValue']['assetId'];
@@ -337,8 +336,7 @@ export namespace Models {
     v: FieldOutputTypes['public']['Bar']['v'];
     asset: public_Asset;
     atrValues: public_AtrValue[];
-    session: public_TradingSession;
-    readonly [RelationKeys]?: 'asset' | 'atrValues' | 'session';
+    readonly [RelationKeys]?: 'asset' | 'atrValues';
   };
   export type public_Label = {
     createdAt: FieldOutputTypes['public']['Label']['createdAt'];
@@ -384,14 +382,12 @@ export namespace Models {
     readonly [RelationKeys]?: 'labels' | 'weekParams';
   };
   export type public_TradingSession = {
-    assetId: FieldOutputTypes['public']['TradingSession']['assetId'];
+    exchange: FieldOutputTypes['public']['TradingSession']['exchange'];
     sessionClose: FieldOutputTypes['public']['TradingSession']['sessionClose'];
     sessionDate: FieldOutputTypes['public']['TradingSession']['sessionDate'];
     sessionOpen: FieldOutputTypes['public']['TradingSession']['sessionOpen'];
     sessionType: FieldOutputTypes['public']['TradingSession']['sessionType'];
-    asset: public_Asset;
-    bars: public_Bar[];
-    readonly [RelationKeys]?: 'asset' | 'bars';
+    readonly [RelationKeys]?: never;
   };
   export type public_Week = {
     anchorDate: FieldOutputTypes['public']['Week']['anchorDate'];
@@ -722,12 +718,6 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
                 {
-                  readonly name: 'bars_asset_id_session_date_idx_fc9d87d8';
-                  readonly prefix: 'bars_asset_id_session_date_idx';
-                  readonly columns: readonly ['asset_id', 'session_date'];
-                  readonly unique: false;
-                },
-                {
                   readonly name: 'bars_asset_id_tf_session_date_ts_idx_2f0f009d';
                   readonly prefix: 'bars_asset_id_tf_session_date_ts_idx';
                   readonly columns: readonly ['asset_id', 'tf', 'session_date', 'ts'];
@@ -745,18 +735,6 @@ type ContractBase = Omit<
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'assets';
                     readonly columns: readonly ['id'];
-                  };
-                },
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'bars';
-                    readonly columns: readonly ['asset_id', 'session_date'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'trading_sessions';
-                    readonly columns: readonly ['asset_id', 'session_date'];
                   };
                 },
               ];
@@ -1063,9 +1041,9 @@ type ContractBase = Omit<
             };
             readonly trading_sessions: {
               columns: {
-                readonly asset_id: {
-                  readonly dataType: 'pg/int4';
-                  readonly codecId: 'pg/int4@1';
+                readonly exchange: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -1100,15 +1078,9 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
               };
-              primaryKey: { readonly columns: readonly ['asset_id', 'session_date'] };
+              primaryKey: { readonly columns: readonly ['exchange', 'session_date'] };
               uniques: readonly [];
               indexes: readonly [
-                {
-                  readonly name: 'trading_sessions_asset_id_idx_0cb19679';
-                  readonly prefix: 'trading_sessions_asset_id_idx';
-                  readonly columns: readonly ['asset_id'];
-                  readonly unique: false;
-                },
                 {
                   readonly name: 'trading_sessions_session_date_idx_0ee8b10f';
                   readonly prefix: 'trading_sessions_session_date_idx';
@@ -1116,20 +1088,7 @@ type ContractBase = Omit<
                   readonly unique: false;
                 },
               ];
-              foreignKeys: readonly [
-                {
-                  readonly source: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'trading_sessions';
-                    readonly columns: readonly ['asset_id'];
-                  };
-                  readonly target: {
-                    readonly namespaceId: 'public' & NamespaceId;
-                    readonly tableName: 'assets';
-                    readonly columns: readonly ['id'];
-                  };
-                },
-              ];
+              foreignKeys: readonly [];
             };
             readonly week_features: {
               columns: {
@@ -1786,17 +1745,6 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['assetId'];
                 };
               };
-              readonly sessions: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'TradingSession';
-                };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['id'];
-                  readonly targetFields: readonly ['assetId'];
-                };
-              };
               readonly weeklyImports: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -1988,18 +1936,6 @@ type ContractBase = Omit<
                 readonly on: {
                   readonly localFields: readonly ['assetId', 'tf', 'ts'];
                   readonly targetFields: readonly ['assetId', 'tf', 'ts'];
-                };
-              };
-              readonly session: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'TradingSession';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['assetId', 'sessionDate'];
-                  readonly targetFields: readonly ['assetId', 'sessionDate'];
                 };
               };
             };
@@ -2291,9 +2227,9 @@ type ContractBase = Omit<
           };
           readonly TradingSession: {
             readonly fields: {
-              readonly assetId: {
+              readonly exchange: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
               readonly sessionClose: {
                 readonly nullable: false;
@@ -2320,33 +2256,12 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
             };
-            readonly relations: {
-              readonly asset: {
-                readonly to: {
-                  readonly namespace: 'public' & NamespaceId;
-                  readonly model: 'Asset';
-                };
-                readonly cardinality: 'N:1';
-                readonly nullable: false;
-                readonly on: {
-                  readonly localFields: readonly ['assetId'];
-                  readonly targetFields: readonly ['id'];
-                };
-              };
-              readonly bars: {
-                readonly to: { readonly namespace: 'public' & NamespaceId; readonly model: 'Bar' };
-                readonly cardinality: '1:N';
-                readonly on: {
-                  readonly localFields: readonly ['assetId', 'sessionDate'];
-                  readonly targetFields: readonly ['assetId', 'sessionDate'];
-                };
-              };
-            };
+            readonly relations: Record<string, never>;
             readonly storage: {
               readonly table: 'trading_sessions';
               readonly namespaceId: 'public';
               readonly fields: {
-                readonly assetId: { readonly column: 'asset_id' };
+                readonly exchange: { readonly column: 'exchange' };
                 readonly sessionClose: { readonly column: 'session_close' };
                 readonly sessionDate: { readonly column: 'session_date' };
                 readonly sessionOpen: { readonly column: 'session_open' };

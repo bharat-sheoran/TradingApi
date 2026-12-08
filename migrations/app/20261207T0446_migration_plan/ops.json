@@ -1,0 +1,427 @@
+[
+  {
+    "id": "dropConstraint.bars.bars_asset_id_session_date_fkey",
+    "label": "Drop constraint \"bars_asset_id_session_date_fkey\" on \"bars\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "bars_asset_id_session_date_fkey",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"bars_asset_id_session_date_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bars_asset_id_session_date_fkey",
+          "public",
+          "\"public\".\"bars\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"bars_asset_id_session_date_fkey\" on \"bars\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"bars_asset_id_session_date_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"bars\" DROP CONSTRAINT \"bars_asset_id_session_date_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"bars_asset_id_session_date_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "bars_asset_id_session_date_fkey",
+          "public",
+          "\"public\".\"bars\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"bars_asset_id_session_date_fkey\" on \"bars\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.trading_sessions.trading_sessions_asset_id_fkey",
+    "label": "Drop constraint \"trading_sessions_asset_id_fkey\" on \"trading_sessions\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "trading_sessions_asset_id_fkey",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"trading_sessions_asset_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_asset_id_fkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"trading_sessions_asset_id_fkey\" on \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"trading_sessions_asset_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\" DROP CONSTRAINT \"trading_sessions_asset_id_fkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"trading_sessions_asset_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_asset_id_fkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"trading_sessions_asset_id_fkey\" on \"trading_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropConstraint.trading_sessions.trading_sessions_pkey",
+    "label": "Drop constraint \"trading_sessions_pkey\" on \"trading_sessions\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "trading_sessions_pkey",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"trading_sessions_pkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_pkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "constraint \"trading_sessions_pkey\" on \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop constraint \"trading_sessions_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\" DROP CONSTRAINT \"trading_sessions_pkey\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"trading_sessions_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_pkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"trading_sessions_pkey\" on \"trading_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.bars.bars_asset_id_session_date_idx_fc9d87d8",
+    "label": "Drop index \"bars_asset_id_session_date_idx_fc9d87d8\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "bars_asset_id_session_date_idx_fc9d87d8",
+        "table": "bars"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"bars_asset_id_session_date_idx_fc9d87d8\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_session_date_idx_fc9d87d8\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"bars_asset_id_session_date_idx_fc9d87d8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"bars_asset_id_session_date_idx_fc9d87d8\"",
+        "sql": "DROP INDEX \"public\".\"bars_asset_id_session_date_idx_fc9d87d8\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"bars_asset_id_session_date_idx_fc9d87d8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"bars_asset_id_session_date_idx_fc9d87d8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"bars_asset_id_session_date_idx_fc9d87d8\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropIndex.trading_sessions.trading_sessions_asset_id_idx_0cb19679",
+    "label": "Drop index \"trading_sessions_asset_id_idx_0cb19679\"",
+    "operationClass": "widening",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "trading_sessions_asset_id_idx_0cb19679",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"trading_sessions_asset_id_idx_0cb19679\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"trading_sessions_asset_id_idx_0cb19679\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop index \"trading_sessions_asset_id_idx_0cb19679\"",
+        "sql": "DROP INDEX \"public\".\"trading_sessions_asset_id_idx_0cb19679\"",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"trading_sessions_asset_id_idx_0cb19679\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"trading_sessions_asset_id_idx_0cb19679\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"trading_sessions_asset_id_idx_0cb19679\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "dropColumn.trading_sessions.asset_id",
+    "label": "Drop column \"asset_id\" from \"trading_sessions\"",
+    "operationClass": "destructive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "asset_id",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"asset_id\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "asset_id"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"asset_id\" on \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop column \"asset_id\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\" DROP COLUMN \"asset_id\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"asset_id\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "asset_id"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"asset_id\" on \"trading_sessions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.trading_sessions.exchange",
+    "label": "Add column exchange to trading_sessions",
+    "summary": "Adds column exchange to table trading_sessions",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "exchange",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"exchange\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "exchange"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"exchange\" on \"trading_sessions\""
+        }
+      },
+      {
+        "description": "ensure table \"trading_sessions\" is empty before adding NOT NULL column without default",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"public\".\"trading_sessions\" LIMIT 1) AS \"result\"",
+        "params": [],
+        "meta": {
+          "requiredColumn": {
+            "table": "trading_sessions",
+            "column": "exchange",
+            "reason": "newField"
+          }
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"exchange\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\" ADD COLUMN \"exchange\" text NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"exchange\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "exchange"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"exchange\" on \"trading_sessions\""
+        }
+      },
+      {
+        "description": "verify column \"exchange\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "exchange",
+          "NO"
+        ]
+      },
+      {
+        "description": "verify column \"exchange\" has type \"text\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "trading_sessions",
+          "exchange",
+          "text"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "primaryKey.trading_sessions.trading_sessions_pkey",
+    "label": "Add primary key on \"trading_sessions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "primaryKey",
+        "name": "trading_sessions_pkey",
+        "table": "trading_sessions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure primary key \"trading_sessions_pkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "trading_sessions_pkey",
+          "public",
+          "\"public\".\"trading_sessions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "primary key \"trading_sessions_pkey\" on \"trading_sessions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add primary key \"trading_sessions_pkey\"",
+        "sql": "ALTER TABLE \"public\".\"trading_sessions\" ADD CONSTRAINT \"trading_sessions_pkey\" PRIMARY KEY (\"exchange\", \"session_date\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify primary key \"trading_sessions_pkey\" exists on (exchange, session_date)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "trading_sessions_pkey",
+          "public",
+          "\"public\".\"trading_sessions\"",
+          "p",
+          "[\"exchange\",\"session_date\"]"
+        ]
+      }
+    ]
+  }
+]

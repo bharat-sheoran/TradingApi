@@ -9,7 +9,6 @@ model Asset {
   exchange      String           @default("NSE")
   timezone      String           @default("Asia/Kolkata")
 
-  sessions      TradingSession[]
   bars          Bar[]
   weeks         Week[]
   weeklyImports WeeklyImport[]
@@ -21,17 +20,13 @@ model Asset {
 // 2. TRADING SESSIONS
 // ==========================================
 model TradingSession {
-  assetId      Int                    @map("asset_id")
+  exchange     String                 @map("exchange")
   sessionDate  Date                   @map("session_date")
   sessionOpen  DateTime(precision: 6) @map("session_open")
   sessionClose DateTime(precision: 6) @map("session_close")
   sessionType  String                 @default("REGULAR") @map("session_type")
 
-  asset        Asset                  @relation(fields: [assetId], references: [id], onDelete: Restrict)
-
-  bars         Bar[]
-
-  @@id([assetId, sessionDate])
+  @@id([exchange, sessionDate])
   @@index([sessionDate])
   @@map("trading_sessions")
 }
@@ -54,8 +49,6 @@ model Bar {
   buyVolume   Decimal(precision: 20, scale: 4)?    @map("buy_volume")
 
   asset       Asset                                @relation(fields: [assetId], references: [id], onDelete: Restrict)
-
-  session     TradingSession                       @relation(fields: [assetId, sessionDate], references: [assetId, sessionDate], onDelete: Restrict)
 
   atrValues   AtrValue[]
 

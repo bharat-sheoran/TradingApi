@@ -18,7 +18,7 @@ export async function importCompletedWeek(symbol: string, input: NormalisationRe
         if (!asset) throw new AppError(`Asset ${symbol} was not found`, 404, 'ASSET_NOT_FOUND');
 
         const sessions = await tx.orm.public.TradingSession
-            .where((s) => s.assetId.eq(asset.id))
+            .where((s) => s.exchange.eq(asset.exchange))
             .where((s) => s.sessionDate.gte(input.week.week_from))
             .where((s) => s.sessionDate.lte(input.week.week_to))
             .orderBy((s) => s.sessionDate.asc())
@@ -51,7 +51,7 @@ export async function importCompletedWeek(symbol: string, input: NormalisationRe
             throw new AppError('One or more normalization spec IDs do not exist', 422, 'SPEC_NOT_FOUND');
 
         const priorSessions = await tx.orm.public.TradingSession
-            .where((s) => s.assetId.eq(previousWeek.assetId))
+            .where((s) => s.exchange.eq(asset.exchange))
             .where((s) => s.sessionDate.gte(previousWeek.firstSessionDate))
             .where((s) => s.sessionDate.lte(previousWeek.lastSessionDate))
             .orderBy((s) => s.sessionDate.asc())

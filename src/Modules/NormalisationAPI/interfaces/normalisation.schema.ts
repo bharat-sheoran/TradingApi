@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const candle = z.object({
+export const candleSchema = z.object({
   timestamp: z.string().datetime({ offset: true }),
   session_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   open: z.number().finite().positive(),
@@ -23,7 +23,7 @@ export const normalisationRequestSchema = z.object({
     is_complete: z.literal(true)
   }),
   normalization: z.object({ spec_ids: z.array(z.number().int().positive()).min(1).max(20) }),
-  timeframes: z.record(z.string().min(1).max(10), z.array(candle).min(1)),
+  timeframes: z.record(z.string().min(1).max(10), z.array(candleSchema).min(1)),
 })
   .superRefine((body, ctx) => {
     if (body.week.week_from > body.week.week_to)
@@ -50,3 +50,75 @@ export const normalisationRequestSchema = z.object({
       }
     }
   });
+
+export const firstWeekRequestSchema = z.object({
+  week: z.object({
+    week_from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    week_to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    is_complete: z.literal(true),
+  }),
+
+  // Retained because ATR values are stored for each selected spec's method.
+  // This route does not generate normalized data.
+  normalization: z.object({
+    spec_ids: z.array(z.number().int().positive()).min(1).max(20),
+  }),
+
+  timeframes: z.record(
+    z.string().min(1).max(10),
+    z.array(candleSchema).min(1)
+  ),
+}).superRefine((body, ctx) => {
+  if (body.week.week_from > body.week.week_to) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['week', 'week_to'],
+      message: 'week_to must not precede week_from',
+    });
+  }
+
+  if (new Set(body.normalization.spec_ids).size !== body.normalization.spec_ids.length) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['normalization', 'spec_ids'],
+      message: 'spec_ids must be unique',
+    });
+  }
+
+  for (const [tf, rows] of Object.entries(body.timeframes)) {
+    const seen = new Set<string>();
+
+    for (const row of rows) {
+      if (
+        row.session_date < body.week.week_from ||
+        row.session_date > body.week.week_to
+      ) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['timeframes', tf],
+          message: `${row.timestamp} is outside the requested week`,
+        });
+      }
+
+      if (seen.has(row.timestamp)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['timeframes', tf],
+          message: `Duplicate timestamp ${row.timestamp}`,
+        });
+      }
+
+      seen.add(row.timestamp);
+    }
+  }
+
+  const dailycandleSchemas = body.timeframes['1D'];
+
+  if (dailycandleSchemas?.some(c => c.atr14 == null)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['timeframes', '1D'],
+      message: 'Every 1D candleSchema must include atr14',
+    });
+  }
+});

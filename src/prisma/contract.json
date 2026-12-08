@@ -104,21 +104,6 @@
                   "namespace": "public"
                 }
               },
-              "sessions": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "id"
-                  ],
-                  "targetFields": [
-                    "assetId"
-                  ]
-                },
-                "to": {
-                  "model": "TradingSession",
-                  "namespace": "public"
-                }
-              },
               "weeklyImports": {
                 "cardinality": "1:N",
                 "on": {
@@ -406,24 +391,6 @@
                 },
                 "to": {
                   "model": "AtrValue",
-                  "namespace": "public"
-                }
-              },
-              "session": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "assetId",
-                    "sessionDate"
-                  ],
-                  "targetFields": [
-                    "assetId",
-                    "sessionDate"
-                  ]
-                },
-                "to": {
-                  "model": "TradingSession",
                   "namespace": "public"
                 }
               }
@@ -905,10 +872,10 @@
           },
           "TradingSession": {
             "fields": {
-              "assetId": {
+              "exchange": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
+                  "codecId": "pg/text@1",
                   "kind": "scalar"
                 }
               },
@@ -947,45 +914,11 @@
                 }
               }
             },
-            "relations": {
-              "asset": {
-                "cardinality": "N:1",
-                "nullable": false,
-                "on": {
-                  "localFields": [
-                    "assetId"
-                  ],
-                  "targetFields": [
-                    "id"
-                  ]
-                },
-                "to": {
-                  "model": "Asset",
-                  "namespace": "public"
-                }
-              },
-              "bars": {
-                "cardinality": "1:N",
-                "on": {
-                  "localFields": [
-                    "assetId",
-                    "sessionDate"
-                  ],
-                  "targetFields": [
-                    "assetId",
-                    "sessionDate"
-                  ]
-                },
-                "to": {
-                  "model": "Bar",
-                  "namespace": "public"
-                }
-              }
-            },
+            "relations": {},
             "storage": {
               "fields": {
-                "assetId": {
-                  "column": "asset_id"
+                "exchange": {
+                  "column": "exchange"
                 },
                 "sessionClose": {
                   "column": "session_close"
@@ -2205,28 +2138,6 @@
                     "namespaceId": "public",
                     "tableName": "assets"
                   }
-                },
-                {
-                  "index": {
-                    "name": "bars_asset_id_session_date_idx_fc9d87d8"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "asset_id",
-                      "session_date"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "bars"
-                  },
-                  "target": {
-                    "columns": [
-                      "asset_id",
-                      "session_date"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "trading_sessions"
-                  }
                 }
               ],
               "indexes": [
@@ -2236,15 +2147,6 @@
                   ],
                   "name": "bars_asset_id_idx_0cb19679",
                   "prefix": "bars_asset_id_idx",
-                  "unique": false
-                },
-                {
-                  "columns": [
-                    "asset_id",
-                    "session_date"
-                  ],
-                  "name": "bars_asset_id_session_date_idx_fc9d87d8",
-                  "prefix": "bars_asset_id_session_date_idx",
                   "unique": false
                 },
                 {
@@ -2643,9 +2545,9 @@
             },
             "trading_sessions": {
               "columns": {
-                "asset_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
+                "exchange": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
                   "nullable": false
                 },
                 "session_close": {
@@ -2679,37 +2581,8 @@
                   "nullable": false
                 }
               },
-              "foreignKeys": [
-                {
-                  "index": {
-                    "name": "trading_sessions_asset_id_idx_0cb19679"
-                  },
-                  "onDelete": "restrict",
-                  "source": {
-                    "columns": [
-                      "asset_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "trading_sessions"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "assets"
-                  }
-                }
-              ],
+              "foreignKeys": [],
               "indexes": [
-                {
-                  "columns": [
-                    "asset_id"
-                  ],
-                  "name": "trading_sessions_asset_id_idx_0cb19679",
-                  "prefix": "trading_sessions_asset_id_idx",
-                  "unique": false
-                },
                 {
                   "columns": [
                     "session_date"
@@ -2721,7 +2594,7 @@
               ],
               "primaryKey": {
                 "columns": [
-                  "asset_id",
+                  "exchange",
                   "session_date"
                 ]
               },
@@ -3461,7 +3334,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "a41c0dda0df97dbd2a7e16877b3269482a3c0e801dd7cc03aec07d2f0d03bc4b"
+    "storageHash": "cb0643d05aa9d0f1af05dec0a281f5e4a0728cb8d3821282c24e08136cf509ff"
   },
   "capabilities": {
     "postgres": {
