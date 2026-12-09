@@ -60,6 +60,31 @@ export async function importCompletedWeek(symbol: string, input: NormalisationRe
         if (!priorSessions.length)
             throw new AppError('Previous week session records are missing', 422, 'PREVIOUS_SESSIONS_MISSING');
 
+        await tx.orm.public.Week.upsert({
+            create: {
+                assetId: asset.id,
+                weekFrom: dateKey(weekFrom),
+                weekTo: dateKey(weekTo),
+                firstSessionDate: sessions[0]!.sessionDate,
+                lastSessionDate: sessions[sessions.length - 1]!.sessionDate,
+                tradingDays: sessions.length,
+                isShortened: sessions.length < 5,
+                isComplete: false,
+                priorWeekId: previousWeek.id,
+                anchorDate: null,
+                anchorPrice: null,
+                prevWeekHigh: null,
+                prevWeekLow: null,
+                prevWeekMidpoint: null,
+
+            },
+            update: {},
+            conflictOn: {
+                assetId: asset.id,
+                weekFrom: dateKey(weekFrom)
+            }
+        });
+
         await tx.orm.public.WeeklyImport.upsert({
             create: {
                 assetId: asset.id,
@@ -90,16 +115,23 @@ export async function importCompletedWeek(symbol: string, input: NormalisationRe
                 );
 
             importedBars[tf] = sorted.length;
-            if (tf === '1D' && sorted.some(c => c.atr14 == null)) { // TODO: Important distinction: This checks that ATR14 exists, not that it is a valid positive number. We should eventually validate that as well.
+            if (tf === '1D' && sorted.some(c => c.indicators?.atr_14 == null)) { // TODO: Important distinction: This checks that ATR14 exists, not that it is a valid positive number. We should eventually validate that as well.
                 throw new AppError('Every 1D candle must include atr14 for the next week’s normalization', 422, 'DAILY_ATR_REQUIRED');
             }
             for (const candle of sorted) {
                 const ts = new Date(candle.timestamp);
-                const sessionInfo = sessionMap.get(candle.timestamp.slice(0, 10));
+                
+                const sessionInfo = sessionMap.get(candle.session_date);
 
                 if (!sessionInfo)
-                    throw new AppError(`No TradingSession found for ${candle.timestamp.slice(0, 10)}`, 422, 'SESSION_NOT_FOUND');
-                if (ts < sessionInfo.session.sessionOpen || ts > sessionInfo.session.sessionClose) {
+                    throw new AppError(`No TradingSession found for ${candle.session_date}`, 422, 'SESSION_NOT_FOUND');
+                if (
+                    tf !== '1D' &&
+                    (
+                        ts < sessionInfo.session.sessionOpen ||
+                        ts > sessionInfo.session.sessionClose
+                    )
+                ) {
                     throw new AppError(`Candle ${candle.timestamp} falls outside the configured trading session`, 422, 'CANDLE_OUTSIDE_SESSION');
                 }
                 points.push(
@@ -135,11 +167,11 @@ export async function importCompletedWeek(symbol: string, input: NormalisationRe
                 conflictOn: { assetId: asset.id, tf: p.tf, ts: p.ts },
             });
 
-            if (p.tf === '1D' && p.candle.atr14 != null) {
+            if (p.tf === '1D' && p.candle.indicators?.atr_14 != null) {
                 for (const spec of selectedSpecs.filter(s => s.atrTf === '1D' && s.atrPeriod === 14)) {
                     await tx.orm.public.AtrValue.upsert({
-                        create: { assetId: asset.id, tf: '1D', period: 14, method: spec.atrMethod, ts: p.ts, value: decimalString(p.candle.atr14, 'atr14', 6) },
-                        update: { value: decimalString(p.candle.atr14, 'atr14', 6) },
+                        create: { assetId: asset.id, tf: '1D', period: 14, method: spec.atrMethod, ts: p.ts, value: decimalString(p.candle.indicators.atr_14, 'atr14', 6) },
+                        update: { value: decimalString(p.candle.indicators.atr_14, 'atr14', 6) },
                         conflictOn: { assetId: asset.id, tf: '1D', period: 14, method: spec.atrMethod, ts: p.ts },
                     });
                 }

@@ -9,7 +9,9 @@ export const candleSchema = z.object({
   close: z.number().finite().positive(),
   volume: z.union([z.string(), z.number().int().nonnegative()]).nullable().optional(),
   buy_volume: z.number().finite().nonnegative().nullable().optional(),
-  atr14: z.number().finite().positive().optional(),
+  indicators: z.object({
+    atr_14: z.number().positive()
+  }).optional()
 }).superRefine((c, ctx) => {
   if (c.high < Math.max(c.open, c.close, c.low)) ctx.addIssue({ code: 'custom', message: 'high must be >= open, close, and low' });
   if (c.low > Math.min(c.open, c.close, c.high)) ctx.addIssue({ code: 'custom', message: 'low must be <= open, close, and high' });
@@ -114,7 +116,7 @@ export const firstWeekRequestSchema = z.object({
 
   const dailycandleSchemas = body.timeframes['1D'];
 
-  if (dailycandleSchemas?.some(c => c.atr14 == null)) {
+  if (dailycandleSchemas?.some(c => c.indicators?.atr_14 == null)) {
     ctx.addIssue({
       code: 'custom',
       path: ['timeframes', '1D'],

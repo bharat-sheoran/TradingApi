@@ -1,16 +1,15 @@
 export interface CandleInput {
   timestamp: string;
+  session_date: string;
   open: number;
   high: number;
   low: number;
   close: number;
   volume?: string | number | null | undefined;
   buy_volume?: number | null | undefined;
-  atr14?: number | undefined;
-}
-
-export interface FirstWeekCandleInput extends CandleInput {
-  session_date: string;
+  indicators?: {
+    atr_14?: number | null;
+  } | undefined;
 }
 
 export interface NormalisationRequest {

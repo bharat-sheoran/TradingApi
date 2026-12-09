@@ -92,7 +92,7 @@ export async function initializeFirstWeek(
             );
         }
 
-        if (dailyCandles.some((candle) => candle.atr14 == null)) {
+        if (dailyCandles.some((candle) => candle.indicators?.atr_14 == null)) {
             throw new AppError(
                 'Every 1D candle must include atr14 for the next week’s normalization',
                 422,
@@ -245,10 +245,10 @@ export async function initializeFirstWeek(
                 });
 
                 // Store source-provided daily ATR14 for every selected spec method
-                if (tf === '1D' && candle.atr14 != null) {
+                if (tf === '1D' && candle.indicators?.atr_14 != null) {
                     for (const spec of selectedSpecs) {
                         const atrValue = decimalString(
-                            candle.atr14,
+                            candle.indicators.atr_14,
                             'atr14',
                             6
                         );
