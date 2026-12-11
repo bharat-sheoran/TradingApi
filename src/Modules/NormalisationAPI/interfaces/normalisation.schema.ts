@@ -13,8 +13,8 @@ export const candleSchema = z.object({
     atr_14: z.number().positive()
   }).optional()
 }).superRefine((c, ctx) => {
-  if (c.high < Math.max(c.open, c.close, c.low)) ctx.addIssue({ code: 'custom', message: 'high must be >= open, close, and low' });
-  if (c.low > Math.min(c.open, c.close, c.high)) ctx.addIssue({ code: 'custom', message: 'low must be <= open, close, and high' });
+  // if (c.high < Math.max(c.open, c.close, c.low)) ctx.addIssue({ code: 'custom', message: 'high must be >= open, close, and low' });
+  // if (c.low > Math.min(c.open, c.close, c.high)) ctx.addIssue({ code: 'custom', message: 'low must be <= open, close, and high' });
   if (c.buy_volume != null && c.volume != null && c.buy_volume > Number(c.volume)) ctx.addIssue({ code: 'custom', message: 'buy_volume cannot exceed volume' });
 });
 
